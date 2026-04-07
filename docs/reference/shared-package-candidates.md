@@ -1,0 +1,94 @@
+# Shared Package Candidates
+
+This section separates packages that are already real shared assets from patterns that look ready to become them.
+
+## Already Shared and Real
+
+These should be treated as canonical shared packages now:
+
+- `@howells/lint`
+  - pinned Biome and Ultracite presets
+- `@howells/typescript-config`
+  - explicit thin tsconfig presets
+- `@howells/stacksheet`
+  - the preferred abstraction for stacked sheet flows
+- `@howells/envelope`
+  - strict structured IO wrapper for CLI-model workflows
+
+## Strong Candidate: Motion Tokens Package
+
+This is the clearest next shared package candidate.
+
+Why:
+
+- `motion` is one of the highest-frequency UI dependencies
+- `patternmode` already has `@patternmode/motion`
+- `example-app` already has `@example-app/motion`
+- both repos are solving the same problem: durations, easings, springs, presets
+
+Recommendation:
+
+- converge on one shared motion token package instead of letting every major UI repo carry its own copy
+
+This package should be small and boring:
+
+- durations
+- easings
+- springs
+- a few named presets
+
+It should not become a second animation library.
+
+## Strong Candidate: Transition Primitives
+
+`@patternmode/transition` suggests another promising shared layer.
+
+Why:
+
+- transitions and overlay enter/exit behavior are recurring
+- the same interaction patterns reappear across UI repos
+- keeping transition primitives separate from raw components is cleaner than burying them inside each app
+
+Recommendation:
+
+- stabilize transition primitives in `patternmode`
+- only publish them separately if they prove reusable outside the Patternmode ecosystem
+
+## Medium Candidate: Shared Drawer and Sidepanel Layer
+
+You have repeated `vaul` wrappers across `patternmode`, `example-app`, `example-app`, `example-app`, `stow`, and `siteinspire`.
+
+That is a signal.
+
+Recommendation:
+
+- do not publish a generic drawer package yet
+- first collapse the repeated wrappers into the `patternmode` upstream
+- publish only if that API becomes stable and broadly useful outside your repos
+
+For now:
+
+- keep simple drawers in shared UI packages
+- use `@howells/stacksheet` when the flow becomes stack-oriented
+
+## Not a Good Shared Package Candidate Yet
+
+These are useful patterns, but they should stay repo-local for now:
+
+- env packages such as `@example-app/env` or `@example-app/env`
+- project-local domain packages such as `@example-app/product` or `@example-app/recipes`
+- repo-specific auth wrappers
+- repo-specific TRPC wrappers
+
+They encode app boundaries, not cross-project standards.
+
+## Practical Standardization Order
+
+If you want to reduce duplicated package work across the portfolio, the best order is:
+
+1. keep using `@howells/lint` and `@howells/typescript-config` everywhere
+2. standardize `@howells/stacksheet` as the default stacked-panel abstraction
+3. unify motion tokens into one shared package
+4. stabilize `patternmode` as the UI upstream before publishing more UI internals
+
+That order reduces duplication without locking in the wrong abstractions too early.
