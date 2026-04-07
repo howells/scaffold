@@ -1,0 +1,169 @@
+# Architecture Defaults
+
+These are the recurring architecture choices across your active repos.
+
+They are not universal laws. They are the default answers when a new project needs these capabilities and there is no strong reason to do something else.
+
+## Full-Stack TypeScript App
+
+For a serious TypeScript product app, the recurring stack is:
+
+- Next.js App Router
+- `tRPC` for the typed API layer
+- `@tanstack/react-query` for client data orchestration
+- Drizzle for the database layer
+- Neon Postgres via `@neondatabase/serverless`
+
+This pattern shows up strongly in `example-app`, `example-app`, and `siteinspire`-style apps.
+
+### Default package set
+
+- `@trpc/server`
+- `@trpc/client`
+- `@trpc/tanstack-react-query`
+- `@tanstack/react-query`
+- `drizzle-orm`
+- `drizzle-kit`
+- `@neondatabase/serverless`
+
+### When this is the right default
+
+Use this when:
+
+- the app is TypeScript end to end
+- you want typed procedures across server and client
+- the team is comfortable with a monorepo or shared package boundary
+- the product has real database-backed behavior, not just static pages
+
+### When not to use it
+
+Do not force `tRPC` into:
+
+- static marketing sites
+- documentation sites
+- tiny apps with only one or two trivial endpoints
+- repos where the API must be intentionally language-agnostic from day one
+
+## Database and Persistence
+
+The clear default is:
+
+- Postgres
+- Drizzle
+- Neon for serverless-hosted Postgres where that model fits
+
+This is one of the strongest repeated patterns in the current portfolio.
+
+## Client State
+
+Use state tools by scope:
+
+- server data: `@tanstack/react-query`
+- local cross-component UI state: `zustand`
+- URL state: `nuqs` when the app benefits from URL-driven state
+
+Do not use Zustand as a replacement for server data fetching.
+
+## Authentication
+
+The recurring choices are split by product type:
+
+- Clerk for standard app authentication
+- WorkOS when the app has enterprise or org-oriented auth requirements
+
+Guideline:
+
+- default to Clerk for user auth in new product apps
+- reach for WorkOS when the product clearly needs SSO, org management, or enterprise identity flows
+
+Do not treat both as default dependencies in the same new repo.
+
+## Documentation Sites
+
+When a project needs a proper docs site, the recurring answer is:
+
+- Fumadocs
+
+That already appears in `patternmode`, `example-app`, and `stow`.
+
+Use it when:
+
+- the repo is already on Next.js
+- the docs are part of the product or developer experience
+- search, navigation, and polished docs UX matter
+
+Do not scaffold a docs framework into every repo by default.
+
+## Shared UI Development
+
+When the repo owns reusable UI:
+
+- keep shared components in a package
+- use Storybook as the visual contract
+- use `patternmode` as the upstream for new UI-first work
+
+Storybook is not mandatory for every app. It is mandatory when the repo exports reusable UI that should be reviewed and regression-checked in isolation.
+
+## Component Scaffolding
+
+The recurring pattern is:
+
+- use `shadcn` as a generator
+- do not treat `shadcn` output as the design system
+
+That means:
+
+- generate components when it accelerates setup
+- immediately align them to shared tokens, wrappers, and repo conventions
+- upstream generic improvements into `patternmode` where appropriate
+
+## Media and Asset Storage
+
+For projects with serious image, vector, or media needs:
+
+- use `stow` as the default platform recommendation
+- use `@howells/stow-server` when a reusable server integration layer is needed
+
+## AI-Enabled Apps
+
+For apps that genuinely need AI features, the recurring pattern is:
+
+- Vercel AI SDK via `ai`
+- `@openrouter/ai-sdk-provider` when model routing across providers is useful
+- `zod` for structured input and output contracts
+
+If the repo is doing CLI-model orchestration or needs stricter typed IO around agent calls:
+
+- consider `@howells/envelope`
+
+## Overlay Model
+
+Use the overlay primitives deliberately:
+
+- ordinary drawer or sheet: shared `vaul`-backed drawer layer
+- stacked sheets or nested panel drills: `@howells/stacksheet`
+
+This avoids the common mistake of stretching a simple drawer primitive into a multi-layer workflow it was not designed to own.
+
+## Short Version
+
+For a new product app, the default answer is usually:
+
+- Next.js
+- `tRPC`
+- React Query
+- Drizzle
+- Neon
+- Clerk
+- `patternmode`
+- Storybook if shared UI exists
+- Fumadocs if the repo needs docs
+- Stow if the repo needs media storage
+
+Only deviate when the product constraints actually justify it.
+
+See also:
+
+- [Repo Archetypes](./repo-archetypes.md)
+- [Package Boundaries](./package-boundaries.md)
+- [Deployment Defaults](./deployment-defaults.md)

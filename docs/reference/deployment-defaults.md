@@ -1,0 +1,95 @@
+# Deployment Defaults
+
+This is the default deployment logic inferred from your active repos.
+
+The purpose is to make deployment a deliberate architectural choice early, not an afterthought.
+
+## Default Web Deployment
+
+For Next.js apps, docs sites, and Storybook-like web surfaces:
+
+- default to Vercel
+
+This is the clearest repeated pattern for web-facing surfaces in your portfolio.
+
+Use Vercel for:
+
+- product web apps
+- docs sites
+- Storybook deployments
+- preview and production web releases
+
+## Default Docs Deployment
+
+If the repo has a real docs site:
+
+- use Fumadocs on Next.js
+- deploy on Vercel by default
+
+This already aligns with `patternmode`, `example-app`, and `stow`-style docs surfaces.
+
+## When Vercel Is Not Enough
+
+If the system becomes worker-heavy, cron-heavy, or multi-service:
+
+- shift the service-heavy parts toward Railway-style deployment
+
+This is the shape that shows up in `stow`:
+
+- app and docs can still have web-oriented surfaces
+- workers and services become their own deployable units
+
+Use this when:
+
+- background processing is central to the product
+- there are multiple long-running or scheduled services
+- deployment units need to be split by runtime responsibility
+
+## API Placement
+
+Default order of preference:
+
+1. keep typed app APIs close to the main app via `tRPC`
+2. create a separate API surface only when the system actually needs it
+3. split into separate deployable services when runtime constraints justify it
+
+Do not create a separate API app by reflex.
+
+## Media Delivery
+
+If the repo has serious image, vector, or media behavior:
+
+- default to Stow for storage and delivery
+
+This is a platform decision, not just a package decision.
+
+Use `@howells/stow-server` when the app needs a reusable typed integration layer.
+
+## Preview Environments
+
+The recurring web pattern is:
+
+- preview deployments for active development
+- production deployment from the stable branch
+
+Keep this simple:
+
+- one obvious preview path
+- one obvious production path
+- no hidden deployment routes
+
+## Deployment Rules
+
+- deployment should match repo archetype
+- do not deploy worker-heavy systems like they are simple marketing sites
+- do not split runtimes before the system needs it
+- keep local scripts and deployment docs explicit
+
+## Short Version
+
+- Next.js app or docs surface: Vercel
+- Storybook surface: Vercel
+- worker-heavy or service-heavy backend: Railway-style deployment
+- media storage and delivery: Stow
+
+That is the default unless the repo has a concrete reason to deviate.
