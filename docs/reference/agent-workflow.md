@@ -38,6 +38,19 @@ For Next.js UI repos that will be iterated visually with agents:
 
 This is now recurring often enough in active product repos that it should be treated as a standard option, not a one-off experiment.
 
+## AI, Mastra, and MCP
+
+For AI-capable repos, keep the agent surface explicit:
+
+- use `@howells/ai` before raw provider SDKs in app code
+- use repo-local `packages/ai` for product-specific model and provider composition
+- use `packages/agents` when prompts, evaluators, tools, or agent definitions are shared
+- use Mastra when the repo needs real agent orchestration, memory, workflow state, or observability
+- use `packages/mcp` or `packages/mcp-server` for MCP contracts and transports
+- validate model IO and tool schemas with `zod`
+
+Do not hide reusable agent or MCP contracts inside a route handler. That makes them harder to test, harder to expose to Codex or Arc, and harder to reuse from CLIs.
+
 ## Rules and `.ruler`
 
 Do not install a full rules system into every repo by default.

@@ -27,6 +27,18 @@ These should be treated as canonical shared packages now:
 - `@howells/srcfull`
   - shared source-fetching layer for browser/page-source ingestion workflows
 
+## Keep Standardizing: AI Provider Baseline
+
+`@howells/ai` is already common enough to be the default provider baseline for AI-capable repos.
+
+Recommendation:
+
+- keep provider selection, model defaults, and shared AI SDK wiring in `@howells/ai`
+- keep product-specific prompts, tools, and workflows in repo-local `packages/ai` or `packages/agents`
+- do not publish repo-specific agent packages just because several repos use Mastra
+
+Mastra and MCP should standardize as architecture choices before becoming more shared package surface.
+
 ## Strong Candidate: Motion Tokens Package
 
 This is the clearest next shared package candidate.
@@ -114,8 +126,9 @@ If you want to reduce duplicated package work across the portfolio, the best ord
 
 1. keep using `@howells/lint` and `@howells/typescript-config` everywhere
 2. use `@howells/envy` for repo-local env boundaries instead of creating more package-specific env tooling
-3. standardize `@howells/stacksheet` as the default stacked-panel abstraction
-4. unify motion tokens into one shared package
-5. stabilize `patternmode` as the UI upstream before publishing more UI internals
+3. keep `@howells/ai` as the shared AI/provider baseline instead of scattering raw provider clients
+4. standardize `@howells/stacksheet` as the default stacked-panel abstraction
+5. unify motion tokens into one shared package
+6. stabilize `patternmode` as the UI upstream before publishing more UI internals
 
 That order reduces duplication without locking in the wrong abstractions too early.

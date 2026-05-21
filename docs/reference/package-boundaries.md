@@ -4,6 +4,8 @@ These are the package boundaries that keep recurring across your serious monorep
 
 The goal is not maximal modularity. The goal is to stop app code from swallowing shared infrastructure and then becoming impossible to reuse or reason about.
 
+For new scaffolds, derive these boundaries from TypeScript projects only. Legacy PHP/Craft repos do not set the default package model.
+
 ## Default Boundaries for a Full-Stack App
 
 For a real product app, this is the clean default:
@@ -133,7 +135,7 @@ Use when:
 - repo-specific models, prompts, adapters, or orchestration logic need a home above one app
 - more than one surface depends on the same model logic
 
-Use `@howells/ai` as the shared baseline before creating fresh provider wrappers here.
+Use `@howells/ai` as the shared baseline before creating fresh provider wrappers here. This package can compose `ai`, provider adapters, model registries, and app-specific structured-output helpers, but it should not become a place for domain business logic.
 
 ### `packages/agents`
 
@@ -144,6 +146,8 @@ Use when:
 
 Keep provider setup behind `@howells/ai`; this package should own product-specific agent behavior.
 
+Use Mastra here when the repo needs actual agent/workflow structure. Do not add Mastra for a single prompt or a simple server action.
+
 ### `packages/mcp` or `packages/mcp-server`
 
 Use when:
@@ -152,6 +156,8 @@ Use when:
 - tool schemas, transports, or server setup need to be shared with apps, CLIs, or tests
 
 Do not bury MCP server contracts inside a web app route if another surface needs to consume or test them.
+
+Use `@modelcontextprotocol/sdk` here rather than hand-rolling protocol objects.
 
 ### `packages/cli`
 
@@ -226,5 +232,6 @@ If you do nothing else right, get these boundaries right first:
 5. `trpc`
 6. `motion`
 7. `env`
+8. `ai` / `agents` / `mcp` when agent behavior is part of the product
 
 That is where the portfolio already shows a durable pattern.

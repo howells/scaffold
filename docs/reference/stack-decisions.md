@@ -2,13 +2,15 @@
 
 These are the current default decisions inferred from your most recently active projects and shared config repos.
 
+The direct inventory behind these decisions intentionally ignores PHP/Craft and generated dependency trees. The strongest signal is TypeScript product work: Next.js, React, Tailwind, Drizzle, Neon, Turbo, Vitest, Playwright, AI SDK, Mastra, and MCP. See [Observed Package Baseline](./observed-package-baseline.md) for the compact evidence.
+
 ## Core Versions
 
 Pin these unless there is a deliberate repo-specific reason not to:
 
 | Tool | Baseline |
 |------|----------|
-| `pnpm` | `11.1.1` |
+| `pnpm` | `10.23.0` |
 | `turbo` | `2.9.12` |
 | `typescript` | `6.0.3` |
 | `husky` | `9.1.7` |
@@ -23,6 +25,7 @@ Pin these unless there is a deliberate repo-specific reason not to:
 - Use `pnpm`.
 - Pin `packageManager` in the root `package.json`.
 - Prefer one lockfile at the repo root.
+- Treat `pnpm@10.23.0` as the settled baseline until a deliberate cross-repo move to pnpm 11 is made.
 - Use Node 24 LTS for development, CI, apps, and services.
 - Default workspace layout is:
 
@@ -175,6 +178,26 @@ This replaces `useEffect` + `useState` + `fetch` patterns. React Query handles l
 
 The active repos are not just converging on config. They are also converging on a real dependency baseline.
 
+The strongest direct-dependency signals in the 2026-05 inventory are:
+
+- `typescript`: 90 projects
+- `react`: 80 projects
+- `tailwindcss`: 75 projects
+- `next`: 72 projects
+- `zod`: 54 projects
+- `@howells/lint`: 48 projects
+- `lucide-react`: 48 projects
+- `vitest`: 47 projects
+- `turbo`: 45 projects
+- `motion`: 44 projects
+- `tsx`: 43 projects
+- `@howells/typescript-config`: 40 projects
+- `drizzle-orm`: 33 projects
+- `@neondatabase/serverless`: 31 projects
+- `ai`: 22 projects
+- `@mastra/core`: 18 projects
+- `@modelcontextprotocol/sdk`: 18 projects
+
 The packages that recur most often in UI work are:
 
 - `motion`
@@ -215,6 +238,28 @@ There is also a recurring architecture baseline for full-stack apps:
 - Drizzle plus Neon for persistence
 
 The detailed guidance lives in [Architecture Defaults](./architecture-defaults.md).
+
+## AI, Agents, and MCP
+
+AI-capable repos are now common enough that they should have a standard starting shape.
+
+Default package choices:
+
+- `ai` for the Vercel AI SDK surface
+- `@howells/ai` for shared provider defaults and house wrappers
+- `zod` for structured model IO and tool schemas
+- `@mastra/core` and `mastra` when the repo needs agent orchestration, memory, observability, or workflow structure
+- `@modelcontextprotocol/sdk` when the repo exposes MCP tools, resources, or transports
+- provider packages such as `@ai-sdk/openai`, `@ai-sdk/anthropic`, `@ai-sdk/google`, and `@openrouter/ai-sdk-provider` only when that provider is actually needed
+
+Default boundaries:
+
+- `packages/ai` for repo-specific model/provider composition above `@howells/ai`
+- `packages/agents` for reusable product agents, evaluators, prompts, and tool wiring
+- `packages/mcp` or `packages/mcp-server` for MCP contracts and server code
+- `packages/cli` when ingestion or model workflows need a real command line
+
+Do not scatter raw provider clients through app routes. Keep provider plumbing behind `@howells/ai` or a repo-local `packages/ai` boundary.
 
 ## Documentation
 

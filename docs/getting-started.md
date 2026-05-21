@@ -2,6 +2,8 @@
 
 Use this sequence when creating a new repo.
 
+These defaults are tuned for the TypeScript, UI, data, agent, and package work that dominates the recent direct manifest inventory. Do not let legacy PHP/Craft dependencies influence the default shape of a new repo.
+
 ## 1. Choose the repo shape
 
 Default to a `pnpm` monorepo:
@@ -37,6 +39,13 @@ If this is a full-stack product app rather than a simple UI shell:
 - use `@howells/envy` for typed env parsing and deployment env checks when runtime env exists
 - default package boundaries to `db`, `trpc`, `ui`, `typescript-config`, `tailwind-config`, `env`, and `motion`; add `auth`, repo-local `ai`, `agents`, `mcp`, `assets`, or `upload` only where the repo actually needs them
 
+If the repo is AI-capable, agent-heavy, or ingestion-heavy:
+
+- use `@howells/ai` as the provider baseline before adding raw provider SDKs
+- add repo-local `ai`, `agents`, `mcp`, `cli`, `ingestion`, or `enrichment` packages based on real reuse boundaries
+- use Mastra when the work is agent orchestration, memory, observability, or MCP-adjacent workflow, not for one-off model calls
+- use `zod` for tool, model IO, and transport contracts
+
 ## 3. Create the baseline files first
 
 Start with these files before writing app code:
@@ -65,6 +74,8 @@ For the current house baseline:
 - `typescript`
 - `husky`
 - `lint-staged`
+- `tsx`
+- `vitest`
 - `@howells/envy` when the repo has runtime env
 
 Do not start by hand-rolling repo-local lint or tsconfig wrappers.
@@ -113,7 +124,20 @@ pnpm test
 
 If those commands are already messy on day one, the repo standard is wrong.
 
-## 8. Pick the deployment shape early
+## 8. Record intentional deviations
+
+If you do not use the default stack, write down the reason early:
+
+- why not Next.js for a UI app
+- why not Drizzle and Neon for persistence
+- why not `tRPC` for a TypeScript product API
+- why not `@howells/ai` for AI provider plumbing
+- why not `@howells/envy` for runtime env
+- why not `patternmode` for shared UI primitives
+
+The goal is not lockstep. The goal is to avoid re-deciding the same defaults in every repo.
+
+## 9. Pick the deployment shape early
 
 Do not leave hosting and runtime shape implicit.
 

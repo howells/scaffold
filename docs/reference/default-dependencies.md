@@ -4,6 +4,8 @@ This is the package baseline inferred from recent active repos.
 
 It is split by repo type so new projects do not have to re-decide the same dependencies repeatedly.
 
+The baseline is based on direct manifests only. Composer `vendor`, generated build output, and legacy PHP/Craft projects are ignored for new TypeScript project defaults.
+
 ## Every Repo
 
 Install these by default:
@@ -14,12 +16,14 @@ Install these by default:
 - `typescript`
 - `husky`
 - `lint-staged`
+- `tsx`
+- `vitest`
 
 Usually include these too:
 
-- `tsx` for scripts and local tooling
-- `vitest` unless the repo truly has no test surface yet
 - `@howells/envy` when the repo has runtime environment variables
+- `knip` when the repo has enough package surface for dependency drift to matter
+- `ultracite` when you want the stricter house lint/check layer in addition to Biome
 
 ## Every UI Repo
 
@@ -31,6 +35,8 @@ These recur often enough that they should be treated as the default UI baseline:
 - `clsx`
 - `tailwind-merge`
 - `sonner`
+- `@tanstack/react-query` when the UI talks to server state
+- `nuqs` when the UI has meaningful URL state
 
 These are common enough to treat as default-adjacent:
 
@@ -56,7 +62,7 @@ If the repo exports shared UI, also include:
 - `@testing-library/react`
 - `@testing-library/jest-dom`
 - `@testing-library/user-event`
-- `playwright`
+- `@playwright/test`
 
 If the repo will be iterated visually with agents during development, also include:
 
@@ -155,8 +161,28 @@ Do not invent a fresh storage story per repo if the project has any serious medi
 These recur in the AI-heavy repos:
 
 - `@howells/ai`
+- `ai`
 - `zod`
 - `tsx`
+
+When the repo needs agent orchestration rather than one-off model calls, also consider:
+
+- `@mastra/core`
+- `mastra`
+- `@mastra/memory`
+- `@mastra/pg`
+- `@mastra/observability`
+
+When the repo exposes model tools or resources to other agents, also consider:
+
+- `@modelcontextprotocol/sdk`
+
+Provider packages should be chosen only when needed:
+
+- `@ai-sdk/openai`
+- `@ai-sdk/anthropic`
+- `@ai-sdk/google`
+- `@openrouter/ai-sdk-provider`
 
 If the repo is orchestrating CLI-first model workflows or wants stricter IO contracts, also consider `@howells/envelope`.
 
@@ -197,8 +223,15 @@ pnpm add -D @howells/lint @howells/typescript-config turbo typescript husky lint
 ### New Next.js UI monorepo
 
 ```bash
-pnpm add -D @howells/lint @howells/typescript-config turbo typescript husky lint-staged vitest storybook @storybook/react-vite @testing-library/react @testing-library/jest-dom @testing-library/user-event playwright
-pnpm add next react react-dom tailwindcss @tailwindcss/postcss motion lucide-react zod clsx tailwind-merge sonner next-themes date-fns usehooks-ts nuqs agentation @howells/envy
+pnpm add -D @howells/lint @howells/typescript-config turbo typescript husky lint-staged tsx vitest storybook @storybook/react-vite @testing-library/react @testing-library/jest-dom @testing-library/user-event @playwright/test
+pnpm add next react react-dom tailwindcss @tailwindcss/postcss motion lucide-react zod clsx tailwind-merge sonner @tanstack/react-query next-themes date-fns usehooks-ts nuqs agentation @howells/envy
+```
+
+### New full-stack product app
+
+```bash
+pnpm add next react react-dom tailwindcss @tailwindcss/postcss motion lucide-react zod clsx tailwind-merge sonner @tanstack/react-query nuqs @trpc/server @trpc/client @trpc/tanstack-react-query drizzle-orm @neondatabase/serverless @howells/envy
+pnpm add -D drizzle-kit
 ```
 
 ### Add stacked sheets to a UI repo
@@ -210,7 +243,13 @@ pnpm add @howells/stacksheet
 ### Add AI support
 
 ```bash
-pnpm add @howells/ai zod
+pnpm add @howells/ai ai zod
+```
+
+### Add agent orchestration
+
+```bash
+pnpm add @mastra/core mastra @modelcontextprotocol/sdk
 ```
 
 ### Add typed env support
@@ -235,7 +274,12 @@ These are the strongest repeated dependencies from the scan of active repos:
 - `nuqs`
 - `@tanstack/react-query`
 - `drizzle-orm`
+- `drizzle-kit`
 - `@neondatabase/serverless`
+- `ai`
+- `@mastra/core`
+- `mastra`
+- `@modelcontextprotocol/sdk`
 - `next-themes`
 - `date-fns`
 - `usehooks-ts`

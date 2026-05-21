@@ -4,6 +4,8 @@ These are the recurring architecture choices across your active repos.
 
 They are not universal laws. They are the default answers when a new project needs these capabilities and there is no strong reason to do something else.
 
+These defaults intentionally ignore PHP/Craft maintenance surfaces. The useful signal for new work is the direct TypeScript, UI, data, and agent dependency surface.
+
 ## Full-Stack TypeScript App
 
 For a serious TypeScript product app, the recurring stack is:
@@ -129,12 +131,25 @@ For projects with serious image, vector, or media needs:
 
 For apps that genuinely need AI features, the recurring pattern is:
 
+- `ai` for the application-facing AI SDK surface
 - `@howells/ai` as the shared AI SDK/provider baseline
 - `zod` for structured input and output contracts
 
 If the repo is doing CLI-model orchestration or needs stricter typed IO around agent calls:
 
 - consider `@howells/envelope`
+
+When the repo is doing real agent orchestration, add Mastra deliberately:
+
+- `@mastra/core` for agent and workflow foundations
+- `mastra` for the CLI/dev runtime
+- `@mastra/pg`, `@mastra/memory`, or `@mastra/observability` only when those capabilities are present
+
+Use raw provider SDKs only behind a boundary:
+
+- default provider wiring belongs in `@howells/ai`
+- project-specific provider composition belongs in `packages/ai`
+- app routes should call product services, not create raw OpenAI, Anthropic, or OpenRouter clients inline
 
 ## Runtime Environment
 
@@ -146,11 +161,14 @@ The default shape is a `packages/env` boundary that owns schema definition, pars
 
 Recent agent-heavy repos are converging on explicit package boundaries for tool surfaces:
 
+- `packages/ai` for repo-specific model/provider composition above `@howells/ai`
 - `packages/agents` for reusable agent definitions, evaluators, and model-facing orchestration
 - `packages/mcp` or `packages/mcp-server` for MCP server contracts and transport code
 - `packages/cli` when the agent or ingestion surface needs a first-class command line
 
 Use `zod` for tool and transport schemas, and keep provider plumbing behind `@howells/ai` instead of scattering raw AI SDK clients through app code.
+
+Use `@modelcontextprotocol/sdk` when the repo exposes MCP tools or resources. Do not bury MCP tool contracts inside a Next.js route unless the route is the only consumer and there is no expected CLI, test, or agent reuse.
 
 ## Ingestion and Enrichment
 
@@ -179,6 +197,7 @@ For a new product app, the default answer is usually:
 - Neon
 - Clerk
 - `patternmode`
+- `@howells/ai` plus Mastra/MCP packages when agent behavior is part of the product
 - Envy if runtime env exists
 - Storybook if shared UI exists
 - Fumadocs if the repo needs docs

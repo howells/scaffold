@@ -4,6 +4,8 @@ Most new repos should start from one of these shapes.
 
 The point is to reduce unnecessary architectural improvisation.
 
+These archetypes are for new TypeScript-first work. PHP/Craft maintenance projects are outside the default scaffold unless explicitly requested.
+
 ## 1. Full-Stack Product App
 
 Use this for:
@@ -23,6 +25,7 @@ Default stack:
 - Clerk by default
 - `patternmode`
 - `@howells/envy` when runtime env exists
+- `@howells/ai`, Mastra, and MCP packages when agent behavior is product behavior
 
 Typical workspace:
 
@@ -179,7 +182,10 @@ Default stack:
 
 - `tsx`
 - `zod`
+- `ai`
 - `@howells/ai`
+- Mastra when the repo needs agent orchestration, workflow state, memory, or observability
+- `@modelcontextprotocol/sdk` when the repo exposes MCP tools or resources
 - Drizzle if persistence is needed
 - Stow if generated assets are stored
 - `agents`, `mcp`, or `cli` packages when the repo exposes reusable agent tooling

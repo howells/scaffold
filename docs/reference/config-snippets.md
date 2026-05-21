@@ -10,7 +10,7 @@ Adjust names and filters, but do not casually change the overall contract.
 {
   "name": "my-project",
   "private": true,
-  "packageManager": "pnpm@11.1.1",
+  "packageManager": "pnpm@10.23.0",
   "scripts": {
     "dev": "turbo run dev --filter=web",
     "dev:all": "turbo run dev",
@@ -29,8 +29,10 @@ Adjust names and filters, but do not casually change the overall contract.
     "@howells/typescript-config": "^0.1.2",
     "husky": "9.1.7",
     "lint-staged": "17.0.4",
+    "tsx": "^4.22.0",
     "turbo": "2.9.12",
-    "typescript": "6.0.3"
+    "typescript": "6.0.3",
+    "vitest": "^4.1.5"
   },
   "lint-staged": {
     "*.{js,ts,jsx,tsx,json,jsonc,css,md}": "howells-biome format --write --no-errors-on-unmatched"
@@ -45,6 +47,7 @@ Notes:
 
 - replace `web` with the primary app package when needed
 - if `test` is expensive, keep `check` light and create a heavier CI-only job
+- `pnpm@10.23.0` is the observed majority baseline; move to pnpm 11 only as an intentional cross-repo update
 - for published packages that can support Node 22, use `"node": ">=22.22.1"` in the package itself while keeping repo tooling on Node 24
 
 ## `.node-version`

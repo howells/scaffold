@@ -4,7 +4,7 @@ Use this when starting a new repo or standardizing an existing one.
 
 ## Baseline
 
-- `packageManager` pinned to `pnpm@11.1.1`
+- `packageManager` pinned to the settled house pnpm line, currently `pnpm@10.23.0`
 - Node engine pinned to `>=24.15.0 <25` for apps and services
 - `.node-version` pins the current Node 24 LTS patch
 - `turbo` pinned to `2.9.12`
@@ -13,6 +13,7 @@ Use this when starting a new repo or standardizing an existing one.
 - `@howells/lint` installed
 - `@howells/typescript-config` installed
 - `@howells/envy` installed when runtime env exists
+- `tsx` and `vitest` installed unless the repo has no script or test surface
 - workspace layout uses `apps/*` and `packages/*`
 
 ## Config
@@ -34,7 +35,18 @@ Use this when starting a new repo or standardizing an existing one.
 - local wrappers are preferred over primitive forks
 - brand expression is handled through tokens and compositions, not component duplication
 - `motion`, `lucide-react`, `zod`, `clsx`, `tailwind-merge`, and `sonner` are installed when the repo is UI-first
+- `@tanstack/react-query` is used for client server-state and `nuqs` for meaningful URL state
 - `@howells/stacksheet` is used for stacked sheet workflows instead of overextending a basic drawer
+
+## Full-Stack and AI Projects
+
+- Drizzle and Neon are the default persistence choice for TypeScript product apps
+- `tRPC` is the default typed app API boundary unless the API needs to be language-agnostic
+- `@howells/envy` owns env access and provider preflight checks
+- `@howells/ai` is used before adding raw provider SDKs directly to app code
+- Mastra is added only when the repo has real agent/workflow structure
+- MCP contracts live in `packages/mcp` or `packages/mcp-server`, not hidden in app routes
+- `zod` validates model IO, tool schemas, env schemas, and API boundaries where appropriate
 
 ## Verification
 
@@ -54,3 +66,5 @@ Use this when starting a new repo or standardizing an existing one.
 - there is no generic local tsconfig base hiding runtime assumptions
 - there is no duplicate component system growing beside `patternmode` in a new UI repo
 - there is no second local motion/transition mini-framework appearing without a strong reason
+- there are no raw AI provider clients scattered through app routes
+- there are no new-project defaults derived from legacy PHP/Craft dependencies
