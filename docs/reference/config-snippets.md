@@ -17,7 +17,7 @@ Adjust names and filters while preserving the script and workspace contracts.
   "scripts": {
     "dev": "turbo run dev --filter=web",
     "build": "turbo run build",
-    "test": "turbo run test",
+    "test": "turbo run test --concurrency=2",
     "typecheck": "turbo run typecheck",
     "lint": "turbo run lint && howells-workspace-check",
     "lint:fix": "turbo run lint:fix && howells-workspace-fix",
@@ -158,6 +158,29 @@ Add extra workspaces such as `scripts/*` explicitly. Keep private-package cooldo
 ```
 
 Add task-level `env` only when the task reads it.
+
+## Vitest & Playwright concurrency defaults
+
+Vitest defaults to `os.availableParallelism()` forked Node processes per runner, and Playwright defaults to half of CPU cores locally. Across a Turbo fan-out or 4–6 concurrent agent sessions, uncapped runners thrash CPU and RAM.
+
+- **Monorepos with uniform Vitest suites:** prefer a single root `vitest.config.ts` with `projects: ["apps/*", "packages/*"]`, `fsModuleCache: true`, and `maxWorkers: 2`–`4` (and repeat `maxWorkers: 2` in each package config so `pnpm --filter <pkg> test` stays bounded).
+- **Monorepos using `turbo run test`:** keep `"test": "turbo run test --concurrency=2"` at the root and cap every package at `maxWorkers: 2` (in `vitest.config.ts` or `vitest run --maxWorkers=2`).
+- **Playwright:** set `workers: isCi ? 1 : 2` explicitly (never leave `workers` `undefined` locally).
+
+```ts
+// vitest.config.ts (Vitest 5)
+import { defineConfig } from "vitest/config";
+
+export default defineConfig({
+  test: {
+    environment: "node",
+    fsModuleCache: true,
+    maxWorkers: 2,
+  },
+});
+```
+
+Override upward via CLI flags (`--maxWorkers=6`, `--concurrency=4`) only when running solo.
 
 ## Root `oxlint.config.ts`
 
