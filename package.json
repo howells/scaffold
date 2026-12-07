@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "next build",
-    "deploy:prod": "vercel pull --yes --environment=production --scope danielhowells && vercel build --prod --scope danielhowells && vercel deploy --prebuilt --prod --scope danielhowells",
+    "deploy:prod": "vercel deploy --prod --scope danielhowells",
     "dev": "next dev",
     "generate:principles": "node scripts/generate-principles.ts",
     "generate:source": "fumadocs-mdx",
