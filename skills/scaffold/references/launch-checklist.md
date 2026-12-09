@@ -1,97 +1,51 @@
 # Launch checklist
 
-Use this for a new repo or before releasing an aligned existing repo.
+Use this for a new repo or before shipping an aligned existing repo. For a live web app pre-launch sweep across rendered UX, SEO, perf, and errors, also run the `launch` and `fieldtest` skills.
 
-## Baseline
+## Baseline & config
 
-- `packageManager` pinned to the settled house pnpm line
-- Node engine pinned to `>=24 <25` for apps and services
-- `.node-version` pins the current Node 24 LTS patch
-- `turbo` pinned
-- `typescript` pinned
-- `lint-staged` pinned
-- `@howells/lint` installed
-- `@howells/typescript-config` installed
-- `@howells/envy` installed when runtime env exists
-- `tsx` and `vitest` installed unless the repo has no script or test surface
-- workspace layout uses `apps/*` and `packages/*`
-
-## Config
-
-- root `package.json` uses the standard script contract
-- `pnpm-workspace.yaml` is present
-- shared versions use the workspace catalog where more than one package consumes them
-- pnpm settings, overrides, patches, and lifecycle-build policy live in `pnpm-workspace.yaml`
-- dependency build scripts are explicitly allowed or denied
-- serious public-facing repos apply a reviewed release-age cooldown to third-party packages
-- `turbo.json` is present and small
-- `oxlint.config.ts` and `oxfmt.config.ts` use `@howells/lint` presets when the repo needs explicit lint or format configuration
-- `tsconfig.json` uses explicit leaf presets
-- `components.json` exists for UI repos
-- `@howells/husky` is installed and generated hooks are current
-- `AGENTS.md` exists and is concise
+- `packageManager` pinned to pnpm 11, `engines.node` pinned to `>=24 <25` (apps/services), `.node-version` set to `24`
+- root `package.json` uses the fixed script vocabulary (`dev`, `build`, `test`, `typecheck`, `lint`, `lint:fix`, `prepare`) with no banned scripts (`check`, `prepush`, etc.)
+- `pnpm-workspace.yaml` holds workspace catalog versions, `allowBuilds`, and `minimumReleaseAge` (for public-facing repos)
+- `turbo.json` is small, cache disabled by default, task env scoped narrowly
+- `oxlint.config.ts` (spelled `.ts`, verified to load `anti-slop(...)` / `unicorn(...)`) and `oxfmt.config.ts` use `@howells/lint` presets with no direct `oxlint`/`oxfmt`/Biome/Prettier/ESLint deps
+- `tsconfig.json` extends explicit `@howells/typescript-config` leaf presets (no vague `base.json`)
+- `husky` + `lint-staged` installed with format-only `.husky/pre-commit` (`howells-oxfmt --write`) and scoped `.claude/settings.json` `PostToolUse` format hook
+- Vitest bounded (`maxWorkers: 2`, `fsModuleCache: true`, `isolate: false` on pure-TS suites) and Playwright bounded (`workers: isCi ? 1 : 2`)
+- `AGENTS.md` exists, is under 300 words, has no sibling `CLAUDE.md`, and points to `~/Sites/home/docs/agents/{issue-tracker,triage-labels,domain}.md`
 
 ## UI projects
 
-- the Patternmode theme is installed, and matching `@patternmode/*` packages are used instead of local copies
-- shared primitives live in a package, not in the app
-- local wrappers are preferred over primitive forks
-- brand expression is handled through tokens and compositions, not component duplication
-- `motion`, `lucide-react`, `zod`, `cn`, and `sonner` are installed when the repo is UI-first
-- `@tanstack/react-query` is used for client server-state and `nuqs` for meaningful URL state
-- `@patternmode/stacksheet` is used for stacked sheet workflows instead of overextending a basic drawer
-- `@patternmode/aperto` is considered for thumbnail-to-expanded media transitions instead of rebuilding that interaction locally
+- Patternmode theme installed, `components.json` uses `"style": "base-nova"` with `@patternmode` registry, and matching `@patternmode/*` packages used instead of local copies
+- shared primitives live in `packages/ui`, not app routes; Base UI (`@base-ui/react`) is used (or unified `radix-ui` on recorded opt-out)
+- `motion` + `@howells/motion`, `lucide-react`, `zod`, `cn`, `sonner` installed; React Query for server state and `nuqs` for URL state
+- `@patternmode/stacksheet` for stacked sheets, `@patternmode/aperto` for thumbnail-to-expanded media, `@howells/hairline` / `recharts` / `d3-*` for charts
+- heavy client overlays are code-split and intent-warmed where browsing latency matters
 
 ## Full-stack and AI projects
 
-- Drizzle and Neon are the default persistence choice for TypeScript product apps
-- the API uses the narrowest typed boundary that fits: server composition, same-workspace `tRPC`, or a versioned OpenAPI contract
+- Drizzle + Neon via `@howells/neon` (`@howells/neon/http` default, `@howells/neon/pool` for interactive transactions, `drizzle-orm/neon-serverless` banned)
+- API uses the narrowest typed seam (server composition, opt-in `tRPC`, or versioned OpenAPI/oRPC)
+- WorkOS for auth (Clerk only on recorded opt-out)
 - `@howells/envy` owns env access and provider preflight checks
-- model IDs come from one repo-local `models.ts`, with no model strings written in app code
-- `howells/motif` packages are used before adding raw fal.ai clients for image generation or media utilities
-- Mastra is added only when the repo has real agent/workflow structure
-- the MCP server lives in `packages/mastra`, or in `packages/mcp` when it is standalone, and is only served from an app route
-- `zod` validates model IO, tool schemas, env schemas, and API boundaries where appropriate
+- model IDs (including embeddings) come from one repo-local `models.ts` over OpenRouter — no raw model strings or provider clients in app routes
+- bounded judgments use OpenRouter Decisions API; web search/crawl/parse uses `@howells/fieldwork`; image/media generation uses `howells/motif`
+- Mastra lives in `packages/mastra` only when orchestration is needed; agents with >10–15 tools use `toolpick` inside a Mastra `inputProcessor`; standalone read-only MCP lives in `packages/mcp`
 
 ## Verification
 
 - `pnpm install` succeeds cleanly
-- `pnpm lint` succeeds
+- `pnpm lint` succeeds (0 errors)
 - `pnpm typecheck` succeeds
 - `pnpm build` succeeds
-- `pnpm test` succeeds or is intentionally not present yet
-- hooks run without surprising side effects
+- `pnpm test` succeeds (or is intentionally absent on a tiny content site)
+- `.husky/pre-commit` formats staged files cleanly without mutating logic
 
-## CI and operations
+## Deployment & operations
 
-- CI runs the root `check` command from the pinned Node version with a frozen lockfile
-- Blacksmith is reserved for measured CI validation and uses the smallest runner that passes; deployments, releases, housekeeping, drift checks, and scheduled maintenance use GitHub-hosted runners
-- pull-request CI cancels stale runs and skips draft pull requests
-- Vercel performs the single production web build unless a separate CI build proves a distinct contract
-- environment preflight validates names and shape without printing secret values
-- deployment has a smoke check for the primary user flow and any public agent/API surface
-- the deployed app exposes a non-secret build identity and the release workflow verifies that production reports the expected revision
-- a low-cost scheduled freshness check catches a green commit that never reached production
-- scheduled jobs, queues, and background workers expose failure somewhere actionable instead of failing silently
-- production data needed at launch is present, queryable, and covered by a rollback or repair path
-- destructive maintenance tasks require an explicit target and support a dry run where practical
-
-## Test the gates
-
-- every custom conformance or policy guard has a negative fixture, mutation mode, or other proof that it can fail
-- CI verifies that expected test files and meaningful test counts were actually discovered
-- interaction-heavy web apps run their browser suite in CI; include WebKit when Safari behavior matters
-- a new non-blocking quality signal has an owner and an explicit condition for becoming blocking
-
-## Guardrails
-
-- cache is disabled by default in Turbo tasks
-- task-level env is scoped narrowly
-- env parsing and provider checks use `@howells/envy` when the repo has runtime env
-- there is no direct `oxlint`, `oxfmt`, Biome, Prettier, or ESLint dependency drifting away from `@howells/lint`
-- there is no generic local tsconfig base hiding runtime assumptions
-- there is no duplicate component system growing beside `packages/ui` in a new UI repo
-- there is no second local motion/transition mini-framework appearing without a strong reason
-- there is no local clone of `@patternmode/stacksheet` or `@patternmode/aperto` behavior without a strong product-specific reason
-- there are no raw AI provider clients scattered through app routes
-- there are no new-project defaults derived from legacy PHP/Craft dependencies
+- **Vercel:** native `main`-only Git deploys enabled, branch/PR/Dependabot previews off by default, `installCommand` uses `HUSKY=0 PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 pnpm install --frozen-lockfile --prefer-offline` (filtered by `--filter <app>...` in monorepos), monorepos carry a zero-cost `ignoreCommand` gate, Fluid Compute enabled, live-DB routes set `export const dynamic = "force-dynamic"` where static prerendering would stall
+- **GitHub Actions:** disabled on non-publishing repos; publishing repos run only `.github/workflows/release.yml` over OIDC with `--provenance` and `pnpm pack`
+- **Serious production apps (optional):** stamp `VERCEL_GIT_COMMIT_SHA` to `/api/version` for live revision checks
+- environment preflight validates names and shapes without printing secrets
+- production data migrations are checked in, reviewed, and backed by a rollback/repair path; destructive maintenance tasks support `--dry-run`
+- background workers and scheduled jobs surface failures to an actionable channel instead of failing silently

@@ -1,41 +1,31 @@
 ---
 title: "Checkout coordination"
-description: "Local-checkout-first operation for Codex and Claude, with ownership and safe handling of existing worktrees."
+description: "Local-checkout-first operation across coding harnesses, when a worktree is warranted, and safe cleanup rules."
 ---
 
 # Checkout coordination
 
-Codex and Claude work directly in the existing project checkout, normally `~/Sites/<project>`. Do not create a Git worktree, isolated clone, or worktree-based subagent for a task unless Daniel explicitly requests that isolation. Branches and pull requests remain available in the existing checkout.
+Work directly in the project's existing checkout (`~/Sites/<project>`) by default across Claude Code, Codex, T3 Code, and other harnesses. Branches and pull requests stay in the existing checkout.
 
-This page is canonical. Link to this page directly; `~/Sites/WORKTREES.md` is no longer available. It replaces the previous mandatory-worktree policy and older repository instructions that require Claude or Codex to create worktrees. Other repository rules still apply.
+Give a delegated agent, subagent, or new thread its own Git worktree **only when it will edit the same files as other work running at the same time**, or when Daniel explicitly requests isolation. Read-only, scheduled, and check-only tasks never get a worktree. Before creating a worktree or starting heavy parallel work, check free disk space, memory pressure, and CPU load, and adjust concurrency accordingly.
 
-## One writer per project
+## One writer per checkout
 
-Before editing, identify the checkout's current branch, local changes, and any session already editing the project. One lead session owns edits and Git operations for a project at a time, across Codex, Claude, humans, and other harnesses. An idle window is not proof that its work is abandoned.
+Before editing, inspect the checkout's current branch, local changes, and whether another session is actively editing the repo. An idle window is not proof that its work is abandoned.
 
-Parallel work across different projects is fine. Within one project, use read-only assistance or explicitly assigned non-overlapping file edits under the lead session; helpers must not switch branches, stage, commit, reset, stash, or clean up independently. Do not start a second independent editing session against the same checkout. Coordinate a handoff or wait for the current owner.
+- Parallel work across different projects is fine.
+- Within one project checkout, use read-only helpers or explicitly non-overlapping file edits under one lead session; helpers must not switch branches, stage, commit, reset, stash, or clean up independently.
+- Never switch branches, stash, discard, reset, or move someone else's uncommitted edits to make room for a new task. Inspect and preserve existing changes before pulling or switching.
 
-Never switch branches, stash, discard, reset, or move someone else's changes to make room for a new task. A branch belongs to the checkout, not to a terminal tab. Inspect and preserve existing changes before pulling or switching; never automatically reset to main at startup. Follow the repository's PR and release rules.
+## Handoffs and process hygiene
 
-## Starting Claude and Codex
+- Record checkout path, branch and commit, dirty/untracked state, checks already run, and exact remaining action when handing off.
+- A stash is emergency transport, not durable task state; never apply or drop an unfamiliar stash.
+- Stop only background processes you started, by the PID you recorded when starting them — never kill processes by name (`pkill -f "next dev"`, `killall node`) or by port, because concurrent sessions on the same Mac share those commands.
 
-- Codex: choose Local for new tasks and use the saved project checkout. Do not select Worktree, request a worktree fork/handoff, or configure a scheduled job with worktree execution unless explicitly requested. When using task-creation tools, select the local environment explicitly.
-- Claude Code: run ordinary `claude` from the project directory. Do not use `claude-worktree`, `--worktree`/`-w`, EnterWorktree, or agent `isolation: worktree` by default. The old automatic creation hook is retired.
-- Claude Desktop: keep the new-session worktree option off. If a Desktop flow requires isolation, use terminal Claude in the project checkout instead; do not manufacture a second checkout as a workaround.
-- Existing sessions already in worktrees may finish there. Do not move their files, change their working directory, or terminate them as part of changing defaults.
+## Worktree creation and cleanup
 
-OpenCode's installed launcher/configuration is outside this Claude/Codex settings change. It must still respect the single-writer and preservation rules; do not use it to bypass ownership of a project.
-
-## Handoffs and preservation
-
-Record checkout path, branch and commit, owner, dirty/untracked state, checks already run, and the exact remaining action. A stash is emergency transport rather than durable task state. Never apply or drop an unfamiliar stash until its repository, base, files, and owner are understood.
-
-Before retiring unique work, preserve original refs in a verified bundle and save binary diffs, untracked files, and needed ignored artifacts outside the checkout. Recheck source state immediately before replacement or deletion so new edits are preserved.
-
-## Existing worktrees and explicit exceptions
-
-Worktrees under `~/Sites/.worktrees/` and older locations are existing work, not automatic cleanup targets. Git's registry (`git worktree list --porcelain`) is authoritative. Do not delete or relocate an active checkout to enforce this new default.
-
-When a worktree is explicitly requested, use an unused harness-specific path under `~/Sites/.worktrees/<harness>/<project>/<task>` and a unique branch from the agreed base. Never share its Git operations between independent sessions.
-
-Automatic cleanup stays off. Remove an old worktree only after its owner is finished, its work is integrated or intentionally retired with a recovery archive, there are no unresolved dirty/untracked/stashed artifacts, and no live session or process needs its path. Use Git's worktree removal for registered linked trees. Never delete the primary checkout. Delete retired branches only after checking integration evidence and current remote tips; squash merges need more than ancestry checks. Prune metadata only after safe removal.
+- When a worktree is justified (concurrent overlapping edits or explicit request), create it under a dedicated path with a unique branch from the agreed base.
+- Git's registry (`git worktree list --porcelain`) is authoritative; do not delete or relocate active worktrees belonging to another session.
+- Once work lands on `main`, remove the worktree (`git worktree remove`) and delete its retired branch (after verifying integration — squash merges need more than ancestry checks) so worktrees and duplicate `node_modules` do not accumulate.
+- Never delete the primary checkout. Prune metadata only after safe removal.
