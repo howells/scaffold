@@ -8,9 +8,9 @@
     "dev": "next dev",
     "generate:principles": "node scripts/generate-principles.ts",
     "generate:source": "fumadocs-mdx",
-    "lint": "pnpm generate:source && howells-check src next.config.mjs source.config.ts",
-    "lint:fix": "pnpm generate:source && howells-fix src next.config.mjs source.config.ts",
-    "prepare": "howells-husky",
+    "lint": "pnpm generate:source && howells-check src scripts next.config.mjs source.config.ts",
+    "lint:fix": "pnpm generate:source && howells-fix src scripts next.config.mjs source.config.ts",
+    "prepare": "husky",
     "start": "next start",
     "sync:skill": "node scripts/sync-skill.ts",
     "test": "node scripts/check-docs-integrity.ts && pnpm generate:principles --check && pnpm sync:skill --check",
@@ -29,13 +29,13 @@
     "tailwindcss": "4.3.3"
   },
   "devDependencies": {
-    "@howells/husky": "^0.3.0",
-    "@howells/lint": "^3.5.1",
+    "@howells/lint": "^4.0.1",
     "@howells/typescript-config": "0.1.8",
     "@types/mdx": "2.0.14",
     "@types/node": "24.13.3",
     "@types/react": "19.2.18",
     "@types/react-dom": "19.2.5",
+    "husky": "^9.1.7",
     "lint-staged": "^17.5.1",
     "shadcn": "4.19.0",
     "typescript": "7.0.2"

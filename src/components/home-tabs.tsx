@@ -14,7 +14,7 @@ export interface HomeTab {
  * passed in as `content`, so every panel stays in the DOM (crawlable, and
  * present for the agent surface); this component only toggles visibility.
  */
-export function HomeTabs({ tabs }: { readonly tabs: readonly HomeTab[] }) {
+export const HomeTabs = ({ tabs }: { readonly tabs: readonly HomeTab[] }) => {
   const [active, setActive] = useState(tabs[0]?.id ?? "");
 
   return (
@@ -26,6 +26,7 @@ export function HomeTabs({ tabs }: { readonly tabs: readonly HomeTab[] }) {
       >
         {tabs.map((tab) => {
           const selected = tab.id === active;
+
           return (
             <button
               aria-controls={`panel-${tab.id}`}
@@ -63,4 +64,4 @@ export function HomeTabs({ tabs }: { readonly tabs: readonly HomeTab[] }) {
       ))}
     </div>
   );
-}
+};

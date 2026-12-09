@@ -1,24 +1,27 @@
 import { readFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { ImageResponse } from "next/og";
 
 export const alt = "Scaffold — a project baseline";
+
 export const size = {
   height: 630,
   width: 1200,
 };
+
 export const contentType = "image/png";
 
 const DESCRIPTION =
   "The baseline I start projects from: repo shape, tooling, package boundaries, agent workflow, and launch readiness.";
+
 const FOOTER_LEFT = "scaffold.danielhowells.com";
 const FOOTER_RIGHT = "Principles · Docs · Agent skill";
 
-const currentDirectory = dirname(fileURLToPath(import.meta.url));
-const regular = readFile(join(currentDirectory, "fonts/Inter-400.ttf"));
-const semibold = readFile(join(currentDirectory, "fonts/Inter-600.ttf"));
+const currentDirectory = path.dirname(fileURLToPath(import.meta.url));
+const regular = readFile(path.join(currentDirectory, "fonts/Inter-400.ttf"));
+const semibold = readFile(path.join(currentDirectory, "fonts/Inter-600.ttf"));
 
 const OpengraphImage = async () => {
   const [regularData, semiboldData] = await Promise.all([regular, semibold]);

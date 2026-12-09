@@ -4,9 +4,9 @@ import { createMDX } from "fumadocs-mdx/next";
 const nextConfig = {
   redirects: async () => [
     {
-      source: "/docs",
       destination: "/docs/overview",
       permanent: false,
+      source: "/docs",
     },
   ],
 };

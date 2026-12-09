@@ -2,10 +2,10 @@ import path from "node:path";
 
 import { docPathToSlug } from "@/lib/doc-slug";
 
-interface LinkNode {
+interface MdastNode {
   readonly type?: string;
   url?: string;
-  readonly children?: readonly unknown[];
+  readonly children?: readonly MdastNode[];
 }
 
 interface RemarkVFile {
@@ -26,19 +26,16 @@ const isRelativeMdLink = (url: string): boolean => {
   return target.endsWith(".md");
 };
 
-const visitLinks = (node: unknown, visitor: (link: LinkNode) => void): void => {
-  if (typeof node !== "object" || node === null) {
-    return;
+const visitLinks = (
+  node: MdastNode,
+  visitor: (link: MdastNode) => void
+): void => {
+  if (node.type === "link") {
+    visitor(node);
   }
 
-  const candidate = node as LinkNode;
-
-  if (candidate.type === "link") {
-    visitor(candidate);
-  }
-
-  if (Array.isArray(candidate.children)) {
-    for (const child of candidate.children) {
+  if (node.children !== undefined) {
+    for (const child of node.children) {
       visitLinks(child, visitor);
     }
   }
@@ -46,22 +43,24 @@ const visitLinks = (node: unknown, visitor: (link: LinkNode) => void): void => {
 
 export const remarkMdLinks =
   () =>
-  (tree: unknown, file: RemarkVFile): void => {
-    if (!file.path) {
+  (tree: MdastNode, file: RemarkVFile): void => {
+    if (file.path === undefined || file.path === "") {
       return;
     }
 
     const docsRoot = path.join(file.cwd ?? process.cwd(), "docs");
+
     const relativeFilePath = path
       .relative(docsRoot, file.path)
       .split(path.sep)
       .join("/");
+
     const fileDir = path.posix.dirname(relativeFilePath);
 
     visitLinks(tree, (link) => {
-      const url = link.url;
+      const { url } = link;
 
-      if (typeof url !== "string" || !isRelativeMdLink(url)) {
+      if (url === undefined || !isRelativeMdLink(url)) {
         return;
       }
 

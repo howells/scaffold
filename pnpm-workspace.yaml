@@ -7,7 +7,6 @@ allowBuilds:
 minimumReleaseAge: 1440
 
 minimumReleaseAgeExclude:
-  - "@howells/husky@0.3.0"
   - "@howells/typescript-config"
   - "@howells/lint"
   - "browserslist@4.28.7"
@@ -21,10 +20,6 @@ minimumReleaseAgeExclude:
   - "@next/swc-win32-arm64-msvc@16.4.2"
   - "@next/swc-win32-x64-msvc@16.4.2"
   - next@16.4.2
-
-onlyBuiltDependencies:
-  - esbuild
-  - sharp
 
 overrides:
   browserslist: 4.28.7
