@@ -5,8 +5,8 @@ import { docPathToSlug } from "@/lib/doc-slug";
 
 export const source = loader({
   baseUrl: "/docs",
-  source: docs.toFumadocsSource(),
   slugs(file) {
     return docPathToSlug(file.path);
   },
+  source: docs.toFumadocsSource(),
 });

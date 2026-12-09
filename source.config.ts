@@ -8,21 +8,14 @@ const markdownFiles = [
   "getting-started.md",
   "adr/*.md",
   "reference/*.md",
-  "reference/ui-baseline/README.md",
 ];
 
-const metaFiles = [
-  "meta.json",
-  "adr/meta.json",
-  "reference/meta.json",
-  "reference/ui-baseline/meta.json",
-];
+const metaFiles = ["meta.json", "adr/meta.json", "reference/meta.json"];
 
 const TITLE_PATTERN = /^#\s+(?<title>.+)$/mu;
 
-const titleFromSource = (source: string): string => {
-  return TITLE_PATTERN.exec(source)?.groups?.title ?? "Untitled";
-};
+const titleFromSource = (source: string): string =>
+  TITLE_PATTERN.exec(source)?.groups?.title ?? "Untitled";
 
 const descriptionFromSource = (source: string): string | undefined => {
   const paragraph = source
@@ -55,22 +48,22 @@ export default defineConfig({
   },
   plugins: [
     {
-      name: "scaffold-doc-frontmatter",
       doc: {
         frontmatter(data) {
           return {
             ...data,
             description:
-              typeof data.description === "string"
-                ? data.description
-                : descriptionFromSource(this.source),
+              data.description === undefined
+                ? descriptionFromSource(this.source)
+                : data.description,
             title:
-              typeof data.title === "string"
-                ? data.title
-                : titleFromSource(this.source),
+              data.title === undefined
+                ? titleFromSource(this.source)
+                : data.title,
           };
         },
       },
+      name: "scaffold-doc-frontmatter",
     },
   ],
 });

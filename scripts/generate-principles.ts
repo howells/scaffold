@@ -1,36 +1,16 @@
 import { readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import path from "node:path";
 
-const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
-const ROOT = join(SCRIPT_DIR, "..");
-const OUT = join(ROOT, "docs", "principles.md");
-const SOURCE = join(ROOT, "src", "content", "principles.ts");
+import {
+  principleGroups,
+  principlesIntro,
+  principlesMeta,
+} from "../src/content/principles.ts";
 
-interface Principle {
-  readonly title: string;
-  readonly summary: string;
-  readonly body: string;
-}
-interface PrincipleGroup {
-  readonly group: string;
-  readonly principles: readonly Principle[];
-}
-interface PrinciplesModule {
-  readonly principlesMeta: {
-    readonly title: string;
-    readonly description: string;
-  };
-  readonly principlesIntro: readonly string[];
-  readonly principleGroups: readonly PrincipleGroup[];
-}
+const ROOT = path.join(import.meta.dirname, "..");
+const OUT = path.join(ROOT, "docs", "principles.md");
 
-async function loadModule(): Promise<PrinciplesModule> {
-  return (await import(pathToFileURL(SOURCE).href)) as PrinciplesModule;
-}
-
-function render(mod: PrinciplesModule): string {
-  const { principlesMeta, principlesIntro, principleGroups } = mod;
+const render = (): string => {
   const parts: string[] = [
     `---\ntitle: "${principlesMeta.title}"\ndescription: "${principlesMeta.description}"\n---`,
     `# ${principlesMeta.title}`,
@@ -39,21 +19,22 @@ function render(mod: PrinciplesModule): string {
 
   for (const group of principleGroups) {
     parts.push(`## ${group.group}`);
+
     for (const principle of group.principles) {
-      parts.push(`### ${principle.title}`);
-      parts.push(principle.body);
+      parts.push(`### ${principle.title}`, principle.body);
     }
   }
 
   return `${parts.join("\n\n")}\n`;
-}
+};
 
-async function main(): Promise<void> {
+const main = (): void => {
   const check = process.argv.slice(2).includes("--check");
-  const generated = render(await loadModule());
+  const generated = render();
 
   if (check) {
-    const existing = readFileSync(OUT, "utf8");
+    const existing = readFileSync(OUT, "utf-8");
+
     if (existing !== generated) {
       console.error(
         "docs/principles.md is out of sync with src/content/principles.ts.\n" +
@@ -61,14 +42,16 @@ async function main(): Promise<void> {
       );
       process.exit(1);
     }
+
     console.log(
       "docs/principles.md is in sync with src/content/principles.ts."
     );
+
     return;
   }
 
   writeFileSync(OUT, generated);
   console.log("Generated docs/principles.md from src/content/principles.ts.");
-}
+};
 
-await main();
+main();

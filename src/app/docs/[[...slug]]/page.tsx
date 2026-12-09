@@ -51,12 +51,12 @@ const DocPage = async ({ params }: DocPageProps) => {
     notFound();
   }
 
-  const MDX = page.data.body;
+  const MdxContent = page.data.body;
 
   return (
     <DocsPage toc={page.data.toc}>
       <DocsBody>
-        <MDX components={getMDXComponents()} />
+        <MdxContent components={getMDXComponents()} />
       </DocsBody>
     </DocsPage>
   );

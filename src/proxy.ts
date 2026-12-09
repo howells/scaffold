@@ -1,13 +1,14 @@
 import { isMarkdownPreferred, rewritePath } from "fumadocs-core/negotiation";
-import { type NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
 
-const { rewrite } = rewritePath("/docs{/*path}", "/llms.mdx/docs{/*path}");
+const markdownRewrite = rewritePath("/docs{/*path}", "/llms.mdx/docs{/*path}");
 
 export const proxy = (request: NextRequest): NextResponse => {
   if (isMarkdownPreferred(request)) {
-    const result = rewrite(request.nextUrl.pathname);
+    const result = markdownRewrite.rewrite(request.nextUrl.pathname);
 
-    if (result) {
+    if (result !== false && result !== "") {
       return NextResponse.rewrite(new URL(result, request.url));
     }
   }
