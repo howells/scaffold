@@ -1,6 +1,6 @@
 ---
 title: "Deployment defaults"
-description: "Vercel targets, environment checks, preview and production rules, and release gates."
+description: "Light native Vercel builds, Railway for workers, environment preflight, and npm-only GitHub Actions."
 ---
 
 # Deployment defaults
@@ -9,130 +9,64 @@ Choose the deployment shape with the repo architecture.
 
 ## Default web deployment
 
-For Next.js apps, docs sites, and Storybook-like web surfaces:
+For Next.js apps, docs sites, and Storybook-like web surfaces, default to **Vercel**.
 
-- default to Vercel
+### Native Vercel builds, light and fast
 
-Use Vercel for:
+Production apps build natively on **Vercel** from pushes to `main`. Local prebuilt deploys (`vercel build --prod && vercel deploy --prebuilt`) and container/remote-Mac build scripts are retired.
 
-- product web apps
-- docs sites
-- Storybook deployments
-- preview and production web releases
+Keep Vercel builds fast and cheap by default:
 
-### Current Vercel platform defaults
-
-- For new work, prefer `vercel.ts` via `@vercel/config` when the project needs checked-in configuration; typed config catches mistakes at author time. This is a prospective default, not yet the measured portfolio norm, which remains `vercel.json`.
-- Fluid Compute is the default runtime. Do not reach for Edge Functions; they are no longer the recommended default.
-- The default function timeout is 300s. Set `maxDuration` per function in `vercel.ts` only when a route needs a shorter or longer bound.
-
-## Default docs deployment
-
-If the repo has a real docs site:
-
-- use Fumadocs on Next.js
-- deploy on Vercel by default
+- **Automatic deploys on `main` only:** disable automatic branch, PR, and Dependabot preview builds in `vercel.json` (`"git": { "deploymentEnabled": { "main": true, "*": false, "**": false } }`). Create a preview deliberately when active review needs one.
+- **Zero-cost ignore gate in monorepos:** set `ignoreCommand` to a zero-dependency Node script (`node scripts/vercel-ignore.mjs <app>`) that exits `0` in <40 ms when a push only touches docs, tests, or sibling apps — **0 build minutes billed**.
+- **Filtered offline-first installs:** run `HUSKY=0 PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 pnpm install --frozen-lockfile --prefer-offline` (with `--filter <app>...` in monorepos) so Vercel reuses its cached pnpm store and skips Git hooks and browser binaries.
+- **Direct Next.js 16 Turbopack builds with persistent cache:** invoke the app's `build` script directly (avoiding unnecessary Turbo wrapper overhead) so `.next/cache` survives across builds.
+- **Standard build machine + Fluid Compute:** stay on Vercel's standard (1x) build machine and Fluid Compute (`fluid: true`); do not reach for Edge Functions. Default function timeout is 300s — set `maxDuration` only when a route needs a tighter or longer bound.
+- **No build-time DB/Redis prerender stalls:** mark pages that always fetch live data with `export const dynamic = "force-dynamic"` so `next build` does not stall on doomed static prerender retries.
+- **Custom image loader when assets live on a CDN:** avoid Vercel Image Optimization billing when images already come from a dedicated media service or CDN.
+- **Prefer `vercel.ts` (`@vercel/config`)** for new projects when checked-in typed config helps; `vercel.json` remains fine for small static configs.
+- **Manual fallback:** `pnpm deploy:prod` (`vercel deploy --prod --scope <team>`) stays available for manual remote deploys when needed.
 
 ## When Vercel is not enough
 
-If the system becomes worker-heavy, cron-heavy, or multi-service:
-
-- shift the service-heavy parts toward Railway-style deployment
-
-This is the shape that shows up in service-heavy media systems:
-
-- app and docs can still have web-oriented surfaces
-- workers and services become their own deployable units
-
-Use this when:
-
-- background processing is central to the product
-- there are multiple long-running or scheduled services
-- deployment units need to be split by runtime responsibility
+When a system becomes worker-heavy, cron-heavy, or multi-service, move long-running workers and scheduled services to **Railway** while keeping web/docs surfaces on Vercel. Do not split runtimes before the workload requires it.
 
 ## API placement
 
-Default order of preference:
-
-1. keep app-internal behavior close to the main app through server composition or a focused typed service
-2. create a separate API surface only when the system actually needs it
-3. split into separate deployable services when runtime constraints justify it
-
-Do not create a separate API app by reflex.
+1. Keep app-internal behaviour close to the main app through server composition or a focused typed service.
+2. Create a separate API surface only when external or non-TypeScript consumers need a versioned contract.
+3. Split into separate deployable services only when runtime constraints justify it.
 
 ## Media delivery
 
-If the repo has serious image, vector, or media behavior:
+For serious image, vector, or media storage and delivery, use the house media storage platform (Cloudflare R2 / Stow) with `@howells/stow-server` or `@howells/stow-next` behind a repo-local storage boundary. Install only the native client or peer dependencies the adapter needs, and keep credentials in `@howells/envy`.
 
-- default to the house media storage platform for storage and delivery
+## GitHub Actions
 
-The runtime and deployment boundary must agree.
+**GitHub Actions exists in these repos to publish to npm, and nothing else.** See [npm Publishing](./npm-publishing.md).
 
-Use `@howells/stow-server` when the app needs a reusable typed media storage integration layer.
-
-Install only the native client or peer dependencies for the selected Files SDK adapter, and keep provider credentials behind the repo's typed env boundary.
-
-## Preview environments
-
-The recurring web pattern is:
-
-- preview deployments for active development
-- production deployment from the stable branch
-
-Keep this simple:
-
-- one obvious preview path
-- one obvious production path
-- no hidden deployment routes
-
-## CI and release runners
-
-Use the runner that matches the work:
-
-- GitHub-hosted `ubuntu-latest` for deployments, releases, repository housekeeping, drift checks, and scheduled maintenance
-- Blacksmith only for measured CI validation where the smaller GitHub-hosted runner is materially slower or cannot complete reliably
-- the smallest Blacksmith runner that passes the workload; increase the runner only from observed duration or memory evidence
-
-Do not use Blacksmith for Vercel deployment waiting, release orchestration, cron-like data repair, branch management, or report generation. Cancel stale pull-request CI when a newer commit supersedes it, and skip full CI for draft pull requests.
-
-Do not build the same web application in CI and Vercel unless the CI build proves a distinct contract that Vercel does not. The production Vercel build is the release build.
+- Non-publishing repos keep GitHub Actions disabled.
+- Do not build the Next.js app in GitHub Actions or run hosted PR CI by default — checks run locally and Vercel runs the production build.
+- If a high-stakes multi-contributor repo keeps PR CI, record it as a deliberate exception, cancel stale runs on new pushes, and skip draft PRs.
 
 ## Environment preflight
 
-Use `@howells/envy` before deployments that depend on runtime configuration.
+Use `@howells/envy` before deploys that depend on runtime configuration:
 
-Default checks:
+- validate local env against the schema in `packages/env`
+- check Vercel or Railway env before manual deploys (`envy check` / `@howells/envy/adapters/*`)
+- push only schema-declared variables and never echo secrets through shell pipelines
 
-- validate local and CI env against the schema
-- check Vercel env before Vercel deploys
-- check Railway env before Railway deploys
-- push only schema-declared variables
-- avoid shell pipelines that can add newlines or leak secret values
+## Optional build identity for serious production apps
 
-The deploy should fail before it reaches the provider if required env is missing.
+For production apps where confirming the deployed revision matters (such as `materia` or `trestle`), stamp `VERCEL_GIT_COMMIT_SHA` during the Vercel build and expose a non-secret `/api/version` route. Treat this as an opt-in for critical products, not a blanket gate for small sites.
 
-## Local prebuilt deploys
+## Defaults summary
 
-Production deploys are local and prebuilt. One `deploy:prod` script runs `vercel pull --yes --environment=production`, `vercel build --prod` and `vercel deploy --prebuilt --prod`, each with the owning team's `--scope`. It builds on the machine that runs it and does not stamp, capture or verify the artifact.
-
-## Deployment rules
-
-- deployment should match repo archetype
-- production deploys once from the stable branch through one checked-in command or workflow
-- automatic branch previews stay off by default; create previews deliberately for active review
-- deployment and release orchestration use GitHub-hosted runners, not Blacksmith
-- expose a non-secret build identity and verify the live surface reports the expected revision after production deployment
-- keep a low-cost scheduled freshness check for products where a missed deployment is operationally material
-- do not deploy worker-heavy systems like they are simple marketing sites
-- do not split runtimes before the system needs it
-- keep local scripts and deployment docs explicit
-
-## Defaults
-
-- Next.js app or docs surface: Vercel
-- Storybook surface: Vercel
-- worker-heavy or service-heavy backend: Railway-style deployment
-- media storage and delivery: house media storage platform plus the relevant `@howells/*` integration package
-- runtime env preflight: Envy
+- Next.js app, docs, or Storybook surface: **Vercel** (native `main`-only build, Fluid Compute, previews off by default)
+- Worker-heavy or multi-service backend: **Railway**
+- Media storage and delivery: **R2 / Stow** (`@howells/stow-server`, `@howells/stow-next`)
+- Runtime env preflight: **`@howells/envy`**
+- npm publishing: **GitHub Actions OIDC** (`release.yml`)
 
 Record any deviation.

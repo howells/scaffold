@@ -1,293 +1,130 @@
 # Agentic development
 
-Use this reference for agent-facing behaviour, tools, workflows, memory, traces, MCP, or long-running AI jobs.
+Use this reference for agent-facing behaviour, bounded decision gates, tools, workflows, memory, traces, MCP, or long-running AI jobs.
 
 ## Source of truth
 
-[agentsurface.dev](https://agentsurface.dev) is the broader reference for agentic development. Use it for API surface, CLI design, MCP servers, discovery, authentication, errors, testing, multi-agent patterns, scoring, tool design, retrievability, and orchestration.
+[agentsurface.dev](https://agentsurface.dev) is the broader reference for making software legible and callable by agents (APIs, CLIs, MCP, discovery, auth, errors, tool design, retrievability, orchestration, testing, evaluation). Invoke the `surface` skill when auditing or scaffolding those surfaces rather than copying that guidance into product repos.
 
-The local `surface` skill from the Agent Surface repo is the right specialist tool when a repo needs to become more legible, callable, or useful to agents. Use it for:
+## Pick the lightest AI primitive that fits
 
-- auditing agent readiness
-- improving API, CLI, MCP, discovery, auth, testing, errors, tool design, or retrievability
-- producing transformation plans for agent-facing surfaces
-- scaffolding agents, tools, workflows, memory, model routing, browser access, or sandboxing
+Do not add an agent framework for a single prompt, a deterministic pipeline, or a bounded judgment:
 
-Do not make every product repo carry a copy of that guidance. Link to agentsurface.dev and invoke the `surface` skill when the work is specifically about making software agent-ready.
+1. **Bounded judgment (classification, routing, triage/dismissal gates, grounding checks, moderation, bounded extraction, image `Box` location):** use the **OpenRouter Decisions API** (invoke the `openrouter-decisions` skill). It returns calibrated probabilities instead of generated text, lets you gate thresholds in ordinary code, and beats prompt-and-parse LLM calls on latency, cost, and reliability.
+2. **Simple model completion or structured generation:** use `ai`, `@openrouter/ai-sdk-provider`, `zod`, and a model from the repo's `models.ts`.
+3. **Web search, crawl, structured extraction, or document parsing:** use **`@howells/fieldwork`** (SDK or MCP) before wiring provider SDKs directly.
+4. **Image generation, editing, upscaling, or media utilities:** use **`howells/motif`** (`@howells/motif-sdk` / `@howells/motif-cli`).
+5. **Multi-step tool-using agents, durable workflows, memory, or Studio inspection:** add **Mastra** in `packages/mastra`.
 
-## When agent infrastructure is warranted
-
-Do not add agent infrastructure for a single prompt, one route handler, or a simple model completion. Use ordinary app/service code with `ai`, `zod` and a model from the repo's `models.ts` until the behavior needs agent structure.
-
-Add agentic infrastructure when at least one of these is true:
-
-- the system needs tool-using agents that choose between multiple actions
-- a user-visible task runs through several stateful AI steps
-- the work needs durable workflow state, retries, or resumability
-- the repo needs memory, thread history, or semantic recall
-- multiple agents or specialists must coordinate
-- the app needs Studio-like inspection for agents, tools, workflows, traces, or scores
-- the repo exposes MCP tools, resources, or transports
-- the AI surface needs first-class tests, traces, quality scoring, or operational controls
-
-Start with one agent and focused tools. Add workflows after the process is defined. Add agents only when responsibility splits by domain.
-
-## Framework selection
-
-Keep an existing deliberate agent framework unless its constraints no longer fit.
-
-Default choices:
-
-- simple model calls: `ai` and `@openrouter/ai-sdk-provider`, with the model from the repo's `models.ts`
-- image generation, image editing, and media utilities: `howells/motif`
-- structured model IO or CLI-model calls: consider `@howells/envelope`
-- app-owned tool-using agents and workflows: Mastra
-- external agent interoperability: MCP package or server boundary
-- browser or sandbox capabilities: use Agent Surface guidance before inventing wrappers
-
-Mastra is the default serious agent/workflow framework when the repo needs agents, workflows, tools, memory, storage, observability, or Studio inspection. It is not the default for one-off completions.
+Fix known workflow steps in ordinary code; put an agent only where the next step genuinely depends on an unpredictable result. Start with one agent and focused tools before introducing workflows or multi-agent delegation.
 
 ## Mastra rules
 
-Use `$mastra` before writing or reviewing Mastra code. Mastra changes quickly, so do not trust memory for constructor signatures, imports, model strings, storage, memory, workflows, tools, or CLI behavior.
+Use the `mastra` skill before writing Mastra code and `mastraudit` when reviewing an existing package. Mastra changes quickly — never trust model memory for constructor signatures, imports, storage, memory, workflows, or processors.
 
 Lookup order:
 
-1. If Mastra packages are installed, read embedded docs under `node_modules/@mastra/*/dist/docs/`.
-2. If embedded docs do not answer the question, inspect installed type definitions and source.
-3. If packages are not installed, use current remote docs from the Mastra skill.
-4. For model names, run the provider registry from the Mastra skill before choosing or validating model strings.
+1. Read embedded docs under `node_modules/@mastra/*/dist/docs/` when installed.
+2. Inspect installed types and source if embedded docs don't answer the question.
+3. Fall back to remote docs via the `mastra` skill when packages are not yet installed.
 
-Mastra model strings should use the `"provider/model-name"` format. Do not guess current model names.
-
-Mastra code should be ESM-friendly:
-
-- package `type` should be `"module"` when the package owns Mastra runtime code
-- TypeScript should target ES2022-compatible modules
-- `moduleResolution` should be compatible with the installed Mastra guidance
-- local package presets from `@howells/typescript-config` are fine when they produce the right ESM shape
+Mastra model strings take `"openrouter/${models.<job>}"` from the repo's `models.ts`. Keep `packages/mastra` ESM (`"type": "module"`, ES2022-compatible tsconfig).
 
 ## Preferred package boundary
 
-When Mastra becomes part of a product, give it a dedicated workspace package:
-
 ```text
 packages/
-  mastra/      # agents, tools, workflows, memory, storage, observability, MCP server
-  mcp/         # only a standalone read-only server without Mastra
+  mastra/      # agents, tools, workflows, memory, storage, observability, processors, Mastra MCP server
+  mcp/         # only a standalone read-only MCP server without Mastra
   sessions/    # app-facing job/session orchestration when needed
 ```
 
-Put Mastra in `packages/mastra`. App code should call product services or a small dispatch surface. The model for each job comes from the repo's `models.ts`.
+Organise a substantial `packages/mastra` by runtime concern: `index.ts`, `agents/`, `tools/`, `workflows/`, `schemas/`, `prompts/`, `runtime/`, `observability/`, `scorers/`, `processors/`, `mcp/`. Keep `index.ts` as the Mastra registration point and expose deliberate package exports so app code never imports Mastra internals.
 
-## Mastra package shape
+## Agent design & `toolpick` dynamic tool selection
 
-A substantial Mastra package should be organized by runtime concern:
-
-```text
-packages/mastra/
-  src/
-    index.ts
-    agents/
-    tools/
-    workflows/
-    schemas/
-    prompts/
-    runtime/
-    observability/
-    scorers/
-    processors/
-```
-
-Keep the root `index.ts` as the Mastra runtime registration point. It should assemble:
-
-- agents
-- tools
-- workflows
-- storage
-- memory
-- observability
-- scorers
-- API routes
-- background task configuration
-
-Use explicit package exports for runtime surfaces that other packages need. Avoid importing deep internal files from app code.
-
-## Agent design
-
-Use agents for open-ended reasoning with tools. Use workflows for defined multi-step processes.
+Use agents for open-ended reasoning with tools; use workflows for defined multi-step processes.
 
 Good agents have:
 
-- stable ids in a simple machine format, such as `source_analyst`
-- human-readable names
-- one responsibility
-- clear instructions loaded from prompt blocks or templates
-- explicit tool registration
-- memory only when conversation or working context matters
-- conservative `maxSteps`
-- `prepareStep` or equivalent controls when a turn must call a tool
-- background-task configuration only when long tool calls are expected
+- stable machine ids (`source_analyst`), human-readable names, and one clear responsibility
+- instructions loaded from prompt modules
+- explicit tool registration, conservative `maxSteps`, and memory only when thread history genuinely matters
+- background-task config only when slow tools need it
 
-Prefer a small set of domain agents over many tiny task agents. A supervisor agent is appropriate when it delegates to specialists and owns the overall goal, but avoid agent meshes where every agent can call every other agent.
+### Dynamic tool selection with `toolpick`
+
+Once an internal Mastra / AI SDK agent exceeds **~10–15 tools**, attaching the full catalog on every turn wastes tokens and degrades tool choice. Use **`toolpick`** (hybrid BM25 + TF-IDF, or `combined` with an OpenRouter embedding model from `models.ts`, plus `relatedTools` for prerequisite/follow-up chains and automatic escalation on misses) to expose ~5–8 active tools per step.
+
+**Critical Mastra integration gotcha:** Do **not** pass `toolpick`'s `index.prepareStep()` straight to Mastra's `options.prepareStep`:
+
+1. Mastra appends `PrepareStepProcessor` _after_ all `inputProcessors`, which overwrites terminal guard processors (such as final-step answer guards).
+2. Mastra passes `MastraDBMessage[]` (`content: { format: 2, parts: [...] }`), which `toolpick`'s default `extractQuery` does not parse on step 0.
+
+Instead, wrap `createToolIndex(...)` inside a dedicated Mastra **`inputProcessor`** placed _before_ guard processors, extract text from `MastraDBMessage` parts, keep core tools always active outside the dynamic index, declare `relatedTools` for dependency chains, and preserve canonical tool declaration order for stable prompt prefixes.
+
+For external MCP servers (`tools/list` is static per client), either keep the public surface tightly curated or expose a read-only `toolpick`-backed discovery meta-tool (`search_tools` / `search_actions`) when the catalog is large.
 
 ## Tool design
 
-Mastra tools should be intent-shaped, not generic transport wrappers.
+Tools should be intent-shaped, not generic transport wrappers:
 
-Use:
-
-- `createTool` from current Mastra docs
-- verb_noun ids such as `analyze_source`, `compile_prompt`, or `crop_region`
-- purpose-led descriptions
-- Zod input and output schemas
-- deterministic error behavior
-- background execution config for slow tools
-- small outputs that are usable by downstream tools
-
-Do not expose `httpRequest`, `runSql`, or other broad tools unless the product explicitly requires that level of power and the safety model is clear.
-
-Tool schemas should live in `schemas/` or in domain packages and be re-exported through the Mastra package when app code needs the contract. Keep tool descriptions precise enough that a model can choose correctly without reading implementation code.
-
-For image-generation tools, prefer Motif before creating a fresh provider integration. Use `@howells/motif-sdk` inside product or package code and `@howells/motif-cli` for scriptable local and agent workflows. The CLI's JSON/NDJSON output, semantic exit codes, and live `--describe` schema are the maintained agent surface; Motif's former MCP package is retired.
-
-Keep generated media storage separate from generation. Motif should create or transform media; the product storage layer should persist and deliver final assets.
+- use `createTool` with `verb_noun` ids (`analyze_source`, `compile_prompt`), purpose-led descriptions, Zod input/output schemas, deterministic errors, and compact outputs
+- avoid broad `httpRequest` / `runSql` tools unless the product explicitly requires and sandboxes them
+- keep shared schemas in `schemas/` or domain packages so app code can import the contract
+- use `@howells/fieldwork` for web retrieval/parsing and `@howells/motif-sdk` / `@howells/motif-cli` for image generation (keep durable storage separate via R2 / Stow)
 
 ## Workflows
 
-Use Mastra workflows for defined processes with ordered, parallel, or repeated steps.
+Use Mastra workflows for ordered, parallel, or repeated steps:
 
-Good workflows have:
-
-- explicit ids in a stable kebab-case format
-- input and output schemas
-- atomic steps with domain names
-- `.commit()` after composing the workflow
-- state and event tracing for user-visible progress
-- limited concurrency when external calls, generated assets, or storage writes need ordering
-- wrapper functions that parse inputs and outputs before crossing package boundaries
-
-Use `.parallel()` when independent steps can run safely. Use `.foreach()` with explicit concurrency when repeated work can be bounded.
-
-Do not use a workflow as a dumping ground for arbitrary app code. If a step is deterministic domain logic, keep that logic in a domain package and call it from the workflow step.
+- explicit kebab-case ids, Zod input/output schemas, atomic domain steps, and `.commit()`
+- `.parallel()` for safe independent steps and `.foreach()` with bounded concurrency
+- state and event tracing persisted alongside the product job store
+- deterministic domain logic stays in a domain package called by the step, not buried inside workflow glue
 
 ## Runtime and app integration
 
-Keep the user-facing app decoupled from the Mastra runtime.
+Keep user-facing apps decoupled from the Mastra runtime:
 
-Preferred integration patterns:
+- **local mode:** app service enqueues a job and drains an in-process runner
+- **remote mode:** app service dispatches via authenticated HTTP route returning `202 Accepted`
+- **durable execution:** when runs must outlive a request, keep product-owned idempotency, typed suspend/resume, bounded retries, and cancellation
+- **UI status:** reads persisted job/session state and trace events, never private Mastra internals
 
-- local mode: app service enqueues a job and drains an in-process queue that calls the Mastra workflow runner
-- remote mode: app service dispatches to a Mastra server API route with a signed or bearer-authenticated request
-- durable adapter: use a durable execution integration when a run must outlive the request or process; keep product-owned state and idempotency, typed suspend/resume contracts, bounded retries, cancellation, and visible progress
-- persisted jobs: database owns job status, input, output, errors, and trace events
-- UI status: app reads persisted job state and workflow events, not private Mastra internals
-
-Mastra server routes should:
-
-- validate authorization
-- parse request bodies with Zod
-- return `202 accepted` for async dispatch
-- record failures into the product job store
-- avoid blocking the request on long-running workflow completion
-
-The app should not build raw Mastra calls in React components or route handlers. Put dispatch and polling behavior behind a product service package.
+App routes validate auth and parse bodies with Zod, never constructing raw Mastra calls in React components.
 
 ## Storage, memory, and observability
 
-Use memory only where the agent benefits from thread history or working context. Do not add memory just because the package supports it.
+Add durable storage and memory only when workflow state, thread continuity, traces, or Studio inspection require it:
 
-Use durable storage when:
-
-- workflow runs must survive process restarts
-- memory should persist across turns
-- traces, scores, or observations matter operationally
-- Studio inspection should reflect production-like state
-
-Common shape:
-
-- Postgres for default Mastra storage
-- in-memory storage for tests or explicit fake drivers
-- separate observability storage when trace volume or query patterns justify it
-- environment-controlled drivers for local, fake, and remote modes
-
-Observability should be product-useful:
-
-- emit workflow started, step complete, workflow failed, and workflow complete events
-- persist events next to the job or session
-- expose traces to the UI when they help users understand progress
-- use scorers when quality gates are part of the product behavior
+- Postgres (`@mastra/pg` with a standard pooled `pg` config, `max >= 2` so batch writes don't deadlock; or Upstash when serverless cannot hold connections) for durable storage; in-memory/fake drivers for tests
+- **Langfuse** for LLM observability alongside product-visible workflow events (`started`, `step complete`, `failed`, `complete`)
+- scorers only where quality gates are part of the product
 
 ## Environment and scripts
 
-Mastra packages should use `@howells/envy` for runtime env and deploy checks.
-
-Useful scripts:
-
-```json
-{
-  "scripts": {
-    "dev": "mastra dev --dir src",
-    "build:mastra": "envy run local --schema ../../packages/env/src/schema.ts --from ../../.env -- mastra build --dir src --root .",
-    "deploy:server": "pnpm run build:mastra && envy run local --schema ../../packages/env/src/schema.ts --from ../../.env -- mastra server deploy . --skip-build --config ../../.mastra-project.json --env-file ../../.env --yes",
-    "deploy:studio": "pnpm run build:mastra && envy run local --schema ../../packages/env/src/schema.ts --from ../../.env -- mastra studio deploy . --skip-build --config ../../.mastra-project.json --env-file ../../.env",
-    "typecheck": "tsc --noEmit",
-    "test": "envy run local --schema ../../packages/env/src/schema.ts --from ../../.env -- vitest run --passWithNoTests",
-    "clean": "rm -rf dist .mastra .turbo"
-  }
-}
-```
-
-Adjust ports and deploy config per repo. Keep env loading explicit. Do not scatter direct `process.env` access outside the env boundary and narrow runtime bootstrap.
+Validate runtime env through `@howells/envy`. Keep package scripts inside the standard vocabulary (`dev`, `build`, `typecheck`, `lint`, `test`, plus `deploy:*` where deployed).
 
 ## Testing
 
-Mastra code needs focused tests because registration drift is easy.
+Test registration and contract invariants with fake drivers so unit tests stay fast and offline:
 
-Test:
+- expected agents, tools, workflows, and `relatedTools` keys all resolve cleanly
+- `toolpick` selects compact per-step tool sets with required dependencies and escalates on misses
+- workflows execute end to end against fake drivers and emit ordered trace events
+- invalid inputs fail loudly with structured errors
 
-- the agents directory contains only explicit agent files
-- every expected agent is registered in the Mastra runtime
-- agent ids, names, tools, memory, default options, background tasks, and workflows match the intended contract
-- supervisor agents can see the specialists they delegate to
-- tool ids use the expected naming pattern
-- image-generation tools use Motif rather than raw fal.ai clients unless an endpoint is not covered yet
-- tool descriptions remain purpose-led
-- workflow directories contain only workflow files
-- workflows register only multi-step workflows in Studio
-- workflows execute against fake drivers
-- workflow traces include the expected ordered step events
-- schemas normalize old or lenient persisted input only at the storage boundary
-- invalid input fails with a useful error
-
-Prefer fake drivers for tests. Real provider calls belong in integration checks or manual Studio verification, not the default unit suite.
+Real provider calls belong in integration evals or manual Studio verification, not the default unit suite.
 
 ## Anti-patterns
 
 Avoid:
 
-- adding Mastra for one prompt
-- creating a catch-all agent with dozens of unrelated responsibilities
-- putting Mastra runtime code directly in a Next.js route
-- hiding tool schemas inside implementation files
+- using a generative LLM prompt-and-parse call where OpenRouter Decisions fits
+- adding Mastra for a single prompt or burying Mastra runtime code in a Next.js route
+- dumping 30+ tools on an agent without `toolpick` (or wiring `toolpick` via `options.prepareStep` instead of an `inputProcessor`)
 - exposing broad transport tools instead of intent-shaped tools
 - skipping `.commit()` on workflows
-- letting app components depend on Mastra internals
-- writing model strings inside agents when the repo's `models.ts` owns model choice
-- relying on remembered Mastra API details instead of current docs
-
-## Checklist
-
-Before shipping an agentic repo:
-
-- agentsurface.dev is linked for broader agentic-development guidance
-- `$mastra` has been used to verify current Mastra APIs
-- Mastra code lives in a dedicated package when it is more than a toy
-- app code calls product services, not Mastra internals
-- tools have Zod input and output schemas
-- workflows have explicit input and output schemas
-- storage and memory are deliberate
-- observability produces product-useful traces
-- runtime env is validated through `@howells/envy`
-- tests cover registration, tools, workflows, and fake-driver execution
-- MCP contracts live in their own package when exposed externally
+- writing raw model strings instead of importing `models.ts`
+- relying on model memory for Mastra APIs instead of installed docs

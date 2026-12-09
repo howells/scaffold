@@ -14,7 +14,7 @@ Strict types also constrain coding agents. If only the correct call compiles, th
 
 ### Fail loud, never fall back silently
 
-Throw with the cause. Do not turn billing, authentication, configuration, or data failures into plausible output. Empty catches and silent defaults hide the trace needed to fix the problem. Fail where the error occurs. Use [`/fail-fast`](https://github.com/howells/skills/tree/main/fail-fast) to find masked failures.
+Throw with the cause. Do not turn billing, authentication, configuration, or data failures into plausible output. Empty catches and silent defaults hide the trace needed to fix the problem. Fail where the error occurs. Use [`/failfast`](https://github.com/howells/skills/tree/main/failfast) to find masked failures.
 
 ## Shape & structure
 
@@ -62,7 +62,7 @@ Offer named typography roles, semantic colour tokens, and approved components. E
 
 Keep a short glossary of preferred domain terms and rejected synonyms. Use those terms in code, UI, APIs, and agent instructions. A rename updates the glossary, schema, and tests in one change.
 
-Use [`/domain-modeling` and `/grill-with-docs`](https://www.aihero.dev/skills) to test the language before implementation.
+Use [`/domain-modeling` and `/grilling`](https://www.aihero.dev/skills) to test the language before implementation.
 
 ### Name after meaning, not implementation
 
@@ -80,7 +80,7 @@ A shared toolchain reduces relearning and makes fleet-wide changes cheap. The cu
 
 ### A small, consistent command surface at the root
 
-Expose `dev`, `build`, `lint`, `typecheck`, `test`, and `check` at the root. Put one-off operations in script files instead of crowding `package.json`. Keep Git hooks quick enough that nobody needs to bypass them.
+Expose `dev`, `build`, `lint`, `lint:fix`, `typecheck`, and `test` at the root. Put one-off operations in script files instead of crowding `package.json`. Keep Git hooks quick enough that nobody needs to bypass them.
 
 ### One typed env boundary
 

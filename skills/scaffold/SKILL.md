@@ -14,19 +14,22 @@ Load only the references needed for the current task:
 - `references/principles.md` for the philosophy behind the baseline; load when explaining or challenging a default.
 - `references/getting-started.md` for the default setup sequence.
 - `references/repo-archetypes.md` when choosing repo shape.
-- `references/stack-decisions.md` for pinned baseline tools and versions.
+- `references/stack-decisions.md` for pinned baseline tools and major-version policy.
 - `references/stack-in-practice.md` for the services, packages, and skills actually used across active repos.
-- `references/architecture-defaults.md` for app/data/AI architecture defaults.
+- `references/architecture-defaults.md` for app/data/auth/AI architecture defaults.
+- `references/neon.md` for Neon failure modes, driver selection, and `@howells/neon` setup.
 - `references/package-boundaries.md` for workspace package layout.
-- `references/default-dependencies.md` for package selection.
-- `references/config-snippets.md` when generating baseline files.
-- `references/ui-projects.md` for UI decisions and the Patternmode starting point.
-- `references/agent-workflow.md` for AGENTS.md, coding-assistant, and reusable-skill setup.
-- `references/development-skills.md` for routing work through installed engineering, specialist, and stack-specific skills.
-- `references/worktree-coordination.md` for shared Codex, Claude, account-profile, branch, stash, and cleanup policy.
-- `references/agentic-development.md` for agentsurface.dev, Mastra, MCP, tools, workflows, memory, observability, and agent-facing software.
-- `references/deployment-defaults.md` for hosting/runtime decisions.
-- `references/shared-package-candidates.md` when deciding what should become shared.
+- `references/default-dependencies.md` for package selection and library picks by task.
+- `references/package-scripts.md` for the fixed `package.json` script vocabulary and banned names.
+- `references/config-snippets.md` when generating baseline files (Turbo, Vitest, Vercel, lint, hooks, Envy, Neon).
+- `references/ui-projects.md` for UI decisions, Patternmode starting point, and intent-based preloading.
+- `references/agent-workflow.md` for `AGENTS.md`, shared home docs, hooks, and skill setup.
+- `references/development-skills.md` for routing work through installed engineering, Howells specialist, and stack-specific skills.
+- `references/worktree-coordination.md` for checkout ownership, when worktrees are warranted, and cleanup rules.
+- `references/agentic-development.md` for OpenRouter Decisions, Fieldwork, Mastra, `toolpick`, workflows, memory, observability, and MCP.
+- `references/deployment-defaults.md` for light native Vercel builds, Railway, and environment preflight.
+- `references/npm-publishing.md` for npm OIDC publishing via GitHub Actions and turning Actions off elsewhere.
+- `references/shared-package-candidates.md` for established shared packages vs retired/local-only patterns.
 - `references/launch-checklist.md` for final audit or standardization passes.
 
 If working inside the scaffold repository itself, the source docs in `docs/` are canonical. If installed as a skill, use the bundled `references/` files.
@@ -44,14 +47,14 @@ When invoked:
    - audit against the launch checklist
 3. Read the relevant project files before proposing changes:
    - `package.json`
-   - workspace config
+   - `pnpm-workspace.yaml`
    - `turbo.json`
    - `oxlint.config.ts` (the `.ts` spelling is the only one Oxlint reads; a `.mjs` or `.json` beside it, or no file at all, means the preset never loaded)
    - `oxfmt.config.ts`
    - `tsconfig.json`
    - app/package folders
    - `AGENTS.md`
-   - deployment config
+   - deployment config (`vercel.json` / `vercel.ts`)
 4. Ask one concise question only when the project type, target repo, or intended deviation is unclear.
 
 ## Create Mode

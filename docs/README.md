@@ -7,34 +7,36 @@ description: "Howells defaults for repo shape, stack, package boundaries, agent 
 
 These are the current Howells project defaults:
 
-- Patternmode as the starting point for UI: theme, motion tokens and pattern components
-- native coding-assistant workflows and Matt Pocock's skills for general software development
-- the independent skills collection for specialist work that should not live inside one product repo
-- `@howells/lint` for pinned Oxlint/Oxfmt linting and formatting
+- Patternmode as the starting point for UI: theme, `@howells/motion`, and `@patternmode/*` components
+- native coding-assistant workflows plus the independent skills collection in `~/Sites/skills`
+- `@howells/lint` (v4+) for pinned Oxlint/Oxfmt linting and formatting, with plain `husky` + `lint-staged` for format-only commits
 - `@howells/typescript-config` for thin, explicit tsconfig presets
-- `@howells/envy` for typed env parsing and deployment env checks
-- a repo-local model table, Mastra, and deliberately scoped MCP packages for AI-capable product and agent work
-- Motif's SDK and agent-readable CLI for image generation, image editing, utility media tools, and creative automation
-- conservative Turborepo defaults through the root `turbo.json` snippet
+- `@howells/envy` for typed env parsing and provider env checks
+- `@howells/neon` for hardened Drizzle + Neon Postgres access
+- OpenRouter (repo-local `models.ts` + OpenRouter Decisions API), `@howells/fieldwork` for web search/crawl/parse, `howells/motif` for image/media generation, Mastra + `toolpick` in `packages/mastra` for multi-step agents, and `packages/mcp` only for standalone read-only servers
+- light native Vercel builds on `main` (previews off by default, zero-cost ignore gates in monorepos), Railway for workers, and GitHub Actions strictly for npm OIDC publishing
+- conservative Turborepo defaults (`cache: false`) and bounded local test runners
 
 ## Defaults
 
-- Default repo shape: `pnpm` monorepo, usually with `apps/*` and `packages/*`
-- Default UI stack: Next.js App Router, React, Tailwind CSS v4, Base UI and the Patternmode theme, with Storybook only for complex shared UI; unified Radix is the deliberate opt-out
-- Default linting and formatting: prefer the `@howells/lint` Oxlint/Oxfmt lane
-- Default task runner: Turborepo with cache disabled until a repo proves it is deterministic
-- Default data stack for product apps: Drizzle and Neon, with the narrowest typed API boundary that fits and React Query when client server-state exists
-- Default AI-capable shape: a repo-local `models.ts` naming the model for each job over OpenRouter, image generation through Motif, product orchestration in `packages/mastra`, and a separate `packages/mcp` only for a standalone read-only server
+- **Repo shape:** `pnpm` monorepo (`apps/*`, `packages/*`), or a single-package repo when one concern fits
+- **UI stack:** Next.js 16 App Router, React 19, Tailwind CSS v4, Base UI (`@base-ui/react`), Patternmode theme and components; unified `radix-ui` is the deliberate opt-out
+- **Lint & format:** `@howells/lint` Oxlint/Oxfmt lane (`.ts` config); format-only `husky` + `lint-staged` pre-commit hook
+- **Data & auth:** Drizzle + Neon via `@howells/neon`, WorkOS auth, narrowest typed API seam (`tRPC` opt-in), React Query for client server-state
+- **AI stack:** repo-local `models.ts` over OpenRouter (including embeddings), OpenRouter Decisions for bounded judgments, `@howells/fieldwork`, Motif, Mastra + `toolpick` in `packages/mastra`
+- **Deploy & CI:** light native Vercel builds on `main`; GitHub Actions only for npm publishing
 
 ## Sections
 
 - [Principles](./principles.md)
 - [Getting Started](./getting-started.md)
 - [Stack Decisions](./reference/stack-decisions.md)
+- [Stack in Practice](./reference/stack-in-practice.md)
 - [Architecture Defaults](./reference/architecture-defaults.md)
 - [Repo Archetypes](./reference/repo-archetypes.md)
 - [Package Boundaries](./reference/package-boundaries.md)
 - [Deployment Defaults](./reference/deployment-defaults.md)
+- [npm Publishing](./reference/npm-publishing.md)
 - [Neon](./reference/neon.md)
 - [Default Dependencies](./reference/default-dependencies.md)
 - [Config Snippets](./reference/config-snippets.md)
@@ -49,7 +51,7 @@ These are the current Howells project defaults:
 
 ## Agent skill
 
-The Project Docs are the source of truth. The installable skill at `skills/scaffold` is a distribution surface that routes supported coding assistants through these docs without loading every reference at once.
+The Project Docs are the source of truth. The installable skill at `skills/scaffold` is a distribution surface that routes coding assistants through these docs without loading every reference at once.
 
 ## What this standard optimises for
 

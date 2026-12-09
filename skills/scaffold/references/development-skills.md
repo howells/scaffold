@@ -1,75 +1,56 @@
 # Development skills
 
-This map was checked on 24 September 2026 against `~/.agents/skills`, `~/.codex/skills`, and `~/Sites/skills`. Skill availability changes; verify the installed name before relying on it in automation.
+Checked in December 2026 against `~/Sites/skills` and the globally installed skill set. Skill availability changes; verify the installed name before relying on it in automation.
 
-The coding assistant still owns the normal development loop. Use a skill when its method changes the work, not merely because it is installed.
+The coding assistant owns the normal development loop. Use a skill when its method changes the work, not merely because it is installed.
 
 ## Selection rules
 
 - Start with the assistant's native investigation, planning, implementation, testing, review, and verification.
-- Choose one primary skill for the task. Add a supporting skill only for a distinct concern.
-- Respect each skill's invocation policy. A skill marked explicit-only remains explicit-only.
-- Do not vendor global skills into product repos or copy their full instructions into `AGENTS.md`.
-- Use framework and provider skills only when the project has chosen that stack.
-- Use `ask-matt` explicitly when the user wants help choosing among Matt Pocock's engineering flows.
+- Choose one primary skill for the task; add a supporting skill only for a distinct concern.
+- Respect explicit-only invocation policies (`fettle`, etc.).
+- Never vendor global skills into product repos or copy their procedures into `AGENTS.md`.
+- Use framework and provider skills only when the project uses that stack.
 
 ## Engineering flow
 
 | Need | Skills | Route |
 | --- | --- | --- |
-| Establish language and decisions | `domain-modeling`, `grilling`, `grill-with-docs` | Use when terminology, invariants, ADRs, or unresolved product decisions are the work. |
-| Gather evidence | `research`, `prototype`, `to-questionnaire` | Research current primary sources, prototype to answer a named design question, or ask an external expert for missing facts. |
-| Plan work larger than one session | `wayfinder` | Create decision tickets before implementation when the route is still unclear. |
-| Configure the full tracker workflow | `setup-matt-pocock-skills` | Run only when the user wants its issue-tracker, triage-label, and domain-doc conventions. |
-| Publish work to the tracker | `to-spec`, `to-tickets`, `triage` | Synthesize a settled conversation, split tracer-bullet tickets, or move incoming work through triage. |
-| Design module seams | `codebase-design`, `improve-codebase-architecture` | Use deep-module vocabulary for interface and architecture work. |
-| Implement | `implement`, `implement-spec`, `tdd` | Use the explicit implementation flows when requested; use `tdd` for a test-first seam. |
-| Diagnose | `diagnosing-bugs` | Use for hard failures, regressions, or performance problems that need an evidence loop. |
-| Review and integrate | `code-review`, `requesting-code-review`, `receiving-code-review`, `resolving-merge-conflicts` | Review against standards and spec, handle feedback rigorously, and preserve both intents in conflicts. |
-| Close or transfer work | `retro`, `handoff`, `claude-handoff` | Record environment improvements or pass compact live context to another session. |
-| Guide human-only setup | `wizard` | Build a temporary guided procedure when credentials, dashboards, or cutovers require human steps. |
+| Establish language and decisions | `domain-modeling`, `grilling` | Define domain terminology, invariants, ADRs, or stress-test an unresolved plan before building. |
+| Research primary sources | `research`, `fieldwork` | Answer questions from primary sources/codebases (`research`) or run live-web search, crawl, extraction, and PDF parsing (`fieldwork`). |
+| Design module seams | `codebase-design` | Use deep-module vocabulary for interface and architecture work. |
+| Test-first implementation | `tdd` | Red-green-refactor for a seam or bug fix. |
+| Diagnose failures | `diagnosing-bugs` | Evidence-driven loop for hard bugs and performance regressions. |
+| Structural & diff review | `fettle`, `code-review`, `review` | `fettle` for strict structural simplification; `code-review` for standards + spec review since a base; `review` for verifying external/PR feedback before acting. |
+| Cleanups & fail-fast | `failfast`, `unslop` | `failfast` to remove swallowed errors/fallbacks/test mocks in prod; `unslop` to strip machine-written tells without changing behaviour. |
+| Git recovery & PRs | `salvage`, `takeover`, `file-pr`, `leaving-pr-comments` | Resolve conflicts or rescue stranded worktrees/branches (`salvage`), take over a branch/PR (`takeover`), or open/comment on PRs. |
+| Orientation & planning | `memento`, `muster`, `rebalance` | `memento` for current task status; `muster` across concurrent/older sessions; `rebalance` to reprioritise a backlog around a goal. |
 
-## Howells specialists
+## Howells specialists (`~/Sites/skills`)
 
-- **Understand and recover:** `simplify` for a codebase-wide health review, `muster` for concurrent work, `memento` for one task, `what` to restate the last reply, and `salvage` for at-risk Git state.
-- **Structure:** `componentize` for repeated UI, overloaded files and package extraction, `armature` for app shells with fixed chrome, and `fail-fast` for hidden fallback behaviour.
-- **Plan and ship:** `next` to claim and deliver the next backlog item, `rebalance` to reprioritise a backlog, and `plimsoll` to cut process weight near a deadline.
-- **Implement and verify:** `foreman` for substantial delegated implementation when delegation is authorized, `fieldtest` for rendered browser QA, and `product-description` for an outside-in behavioural specification.
-- **Review:** `fable-review` for a hard judgement call and `glm-review` for a cheap bounded check.
-- **Code and docs quality:** `marginalia` for public API documentation, `writing-for-agents` for skills and agent instructions, `unslop` for behaviour-neutral code ceremony, and `deslop` for synthetic prose.
-- **Design and naming:** `maquette` for page directions, `chiaroscuro` for screen-level UI, `zoetrope` for animation, `reflow` for screen sizes, `typecase` for type roles, `signage` for interface copy, `paste-up` for Paper files, and `nomen` for names and current availability checks.
-- **Agent-facing systems:** `surface` for agent legibility, `agent-dx-cli-scale` for CLI review, and `mastraudit` for Mastra audits.
-- **Research:** `web-research` for cited open-web answers.
+- **UI direction & craft:** `chiaroscuro` (Tailwind v4 design/polish), `maquette` (live variant exploration), `armature` (app shells with fixed chrome), `reflow` (responsive & mobile polish), `typecase` (type roles & scanner), `zoetrope` (web animation & zero-render drag gestures), `dial` (dev-only `/lab` live tuning panels), `componentize` (consolidate repeated UI & split god files).
+- **Copy & naming:** `signage` (UI copy in audience words), `deslop` (rewrite synthetic prose), `nomen` (product/package naming + availability checks), `marginalia` (concise JSDoc on public exports), `writing-for-agents` (skills & `AGENTS.md`).
+- **Decks, diagrams & media:** `paste-up` (all presentation decks in Paper — never build decks with another tool), `anatomy` (interactive isometric SVG explainers), `stageshow` (faux product UI demos), `rostrum` (Remotion product films), `reel` (short looping launch clips), `blender` (3D scenes/films), `motif` (fal.ai image/video CLI), `tilde` (local TTS), `stow` (public asset links + transforms).
+- **Verification & launch:** `fieldtest` (evidence-backed rendered browser QA), `launch` (nine-lane pre-launch sweep), `climb` (multi-round blind hill-climbing with craft + taste models), `c-suite` (executive persona review), `product-description` (outside-in behavioural docs), `roughhouse` (shareable prototype links).
+- **Browser & Mac automation:** `browse` (drive the user's real Chromium browser via MCP), `computer-use` (native Mac apps), `gog` (Gmail/Calendar/Drive/Docs/Sheets via CLI).
+- **Agent & stack specialists:** `surface` (audit/scaffold agent-ready surfaces), `mastraudit` (runtime Mastra mistakes), `howells-lint` (wire `@howells/lint` so the `.ts` config actually loads).
 
 These skills remain independent packages. Scaffold documents when to use them; it does not embed their procedures.
 
 ## Stack-specific skills
 
-Use these only when their technology is present:
+Use only when the repo uses that technology:
 
-- `turborepo` for workspace tasks, package graphs, cache, filters, and environment configuration
-- `vercel-react-best-practices` and `vercel-composition-patterns` for React and Next.js implementation or review
-- `shadcn` and `storybook-story-writing` when those tools are installed
-- `add-dark-mode`, `make-responsive`, `canonicalize-tailwind`, and `markup-from-image` for those specific UI transformations; use `chiaroscuro` for broader visual direction
-- `ai-elements` for an adopted AI chat interface and `react-email` for React email templates
-- `agent-browser`, `playwright`, or `playwright-interactive` for browser automation and UI debugging; `fieldtest` remains the evidence-backed product QA route
-- `web-perf` for Core Web Vitals and runtime performance; `web-design-guidelines` for interface and accessibility review
-- `workos` for WorkOS authentication and enterprise features
-- `ai-agent-design`, `llm-app-development`, and `a2a-protocol` for agent products that need those architectures
-- `mastra` for current Mastra implementation guidance and `mastraudit` for an existing implementation
-- `firecrawl-build-search`, `firecrawl-build-scrape`, and `firecrawl-build-interact` when product code integrates Firecrawl
-- `workflow-orchestration-patterns` for a project that has chosen Temporal; `workflow-patterns` only for Conductor's own tracked workflow format
-- `wxt-browser-extensions` for WXT extension work
-- the relevant Cloudflare skill, such as `workers-best-practices`, `durable-objects`, or `wrangler`, only for Cloudflare work
-- `vercel-deploy` when the user explicitly asks for a Vercel deployment
-- `use-railway` when the project is deployed on Railway
+- `openrouter-decisions` — implement OpenRouter Decisions API models, pick primitives, probe thresholds
+- `mastra` — current Mastra APIs, workflows, tools, memory, Studio, and Platform deploy (`mastraudit` to audit)
+- `neon` / `neon-postgres` — Neon Postgres, branching, pooled vs direct, search, and cloud primitives
+- `workos` — AuthKit, SSO/SAML, RBAC, webhooks, widgets
+- `langfuse` — LLM tracing, datasets, experiments, evals
+- `fieldwork` — live web search, crawl, extraction, PDF parsing
+- `howells-lint` — `@howells/lint` setup and sweep
+- `vercel-react-view-transitions` / `vercel-optimize` / `deploy-to-vercel` / `vercel-cli-with-tokens` — Vercel platform, cost/perf optimization, and React View Transitions
+- `use-railway` — Railway services, workers, databases, and OTel logs
+- `remotion-best-practices` — Remotion video rules (paired with `rostrum`)
+- `write-swift` — modern Swift 6 value types, approachable concurrency, Swift Testing
 
-Provider-specific skills supplement the project's recorded architecture; they do not choose providers for it.
-
-## Explicit opt-ins and conflicts
-
-- `setup-pre-commit` installs a generic Husky, Prettier, typecheck, and test setup. Scaffold defaults to `@howells/husky`, `@howells/lint`, and Oxfmt, so adapt the intent rather than running it unchanged.
-- `setup-ts-deep-modules` installs dependency-cruiser. Scaffold's default TypeScript boundary route is `@howells/boundaries`; use dependency-cruiser only as a recorded exception.
-- `git-guardrails-claude-code` blocks push, destructive reset, clean, and branch deletion. Because rotated Claude accounts share one settings file, install it only when the user wants those operations blocked for every Claude account; it conflicts with owner-controlled release and cleanup work.
-- `migrate-to-shoehorn` applies only to test fixtures that need partial typed data. It is not a default dependency.
-- Full tracker flows, delegated implementation, external mutations, and deployments still require the authority implied by the user's request. A skill does not grant it.
+Provider skills supplement the project's recorded architecture; they do not choose providers for it.

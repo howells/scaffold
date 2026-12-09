@@ -1,66 +1,47 @@
 # Stack in practice
 
-This snapshot records services, packages, and skills used across active repos. [Stack decisions](./stack-decisions.md) defines the new-project standard.
+This snapshot records the services, packages, and skills used across active repos as of December 2026. [Stack decisions](./stack-decisions.md) defines the new-project standard.
 
 ## Services
 
-Counts are approximate repo footprints; use them to identify defaults, not as adoption metrics.
-
 | Category | Default | Also in use |
 | --- | --- | --- |
-| **Hosting** | Vercel | Docker for containerised services; Cloudflare Workers occasionally |
-| **Database** | Neon (Postgres) + Drizzle ORM | Upstash Redis for caching/rate-limits; Turso once |
-| **LLM access** | OpenRouter, with the model for each job in a repo-local `models.ts` | a direct `@ai-sdk/*` provider for a capability OpenRouter lacks |
-| **Embeddings** | Voyage | — |
-| **Search / scraping** | Exa + Firecrawl (usually paired) | Tavily, Bright Data, ScrapingBee |
-| **Agent browsing** | Kernel | the `agent-browser` skill for local automation |
-| **Media / voice** | fal.ai (image/video), `@howells/motif` in front of it | ElevenLabs for voice |
-| **Object storage** | Cloudflare R2, via the S3-compatible SDK | Vercel Blob occasionally |
-| **Auth** | WorkOS for serious product apps | Clerk in a smaller set of lighter or existing apps |
+| **Hosting** | Vercel (native `main`-only builds, Fluid Compute) | Railway for workers/services; Cloudflare Workers occasionally |
+| **Database** | Neon (Postgres) + Drizzle ORM + `@howells/neon` | Upstash Redis for caching/rate-limits |
+| **LLM & embeddings** | OpenRouter, with jobs & settings in repo-local `models.ts` | Direct `@ai-sdk/*` only for capabilities OpenRouter lacks |
+| **Bounded judgments** | OpenRouter Decisions API (`openrouter-decisions`) | — |
+| **Search / crawl / parse** | `@howells/fieldwork` (unified API over Exa, Firecrawl, Tavily, Parallel, Kernel, parsers) | Direct provider SDKs in older repos |
+| **Agent browsing** | Kernel (via Fieldwork) | `browse` MCP skill for local real-browser sessions |
+| **Media / voice** | fal.ai behind `@howells/motif-sdk` / `@howells/motif-cli` | ElevenLabs and local `tilde` for voice |
+| **Object storage** | Cloudflare R2 / Stow (`@howells/stow-*`) | Vercel Blob occasionally |
+| **Auth** | WorkOS | Clerk in a smaller set of existing/lighter apps |
 | **LLM observability** | Langfuse | — |
 | **Product analytics** | PostHog | Vercel Analytics in a small number of existing sites |
 | **Data warehouse** | Snowflake (where the data lives there) | — |
-
-Two prospective defaults are not yet widespread:
-
-- **Errors:** Sentry.
-- **Transactional email:** Resend.
-
-A note on LLM access: a September 2026 survey found that nearly every active repo routes through OpenRouter, by six different mechanisms. OpenRouter is now the only route, and each repo names the model for each job it does in its own `models.ts`.
+| **Errors & email** | Sentry (errors), Resend (transactional email) | — |
 
 ## Models and media
 
-Do not duplicate exact model rosters here. Language and embedding choices live in each repo's `models.ts`; media-generation and transformation choices live in `howells/motif`. Product code asks that module for a job or task instead of scattering fast-decaying model IDs through routes, prompts, and documentation.
-
-New AI work starts on AI SDK 7. Existing AI SDK 6 products migrate deliberately because the provider and tool APIs are a compatibility-significant change, not a fleet-wide cosmetic bump.
+Do not duplicate model rosters here. Language and embedding picks live in each repo's `models.ts` (backed by Formguide benchmarks); bounded classifications and gates use OpenRouter Decisions; media generation lives in `howells/motif`. New AI work starts on AI SDK 7; existing AI SDK 6 products migrate deliberately.
 
 ## Packages
 
-The dependency baseline is consistent: the same ~15 packages carry most repos. Authoritative pinned versions live in [Stack Decisions](./stack-decisions.md) and [Default Dependencies](./default-dependencies.md); this is just the measured shape.
+Authoritative pinned versions live in [Stack Decisions](./stack-decisions.md) and [Default Dependencies](./default-dependencies.md):
 
-- **Tooling spine**: `typescript`, `@howells/lint`, `@howells/typescript-config`, `turbo`, `lint-staged`, `vitest`, `tsx`, `@howells/husky`, and `@howells/envy` where runtime configuration exists.
-- **UI repos**: `react` / `react-dom`, `tailwindcss` (+ `@tailwindcss/postcss`), `next`, `zod`, `lucide-react`, and `motion` (not `framer-motion` in current first-party work).
-- **Common UI**: `cn`, `class-variance-authority`, `@base-ui/react` / `@radix-ui/*`, `@tanstack/react-query`, `nuqs`, `next-themes`, `sonner`, `cmdk`, and the `@patternmode/*` kit (`stacksheet`, `scrollframe`, `swatch`, `aperto`).
-- **Data & AI**: `drizzle-orm` (+ `drizzle-kit`), `@neondatabase/serverless`, `ai` (Vercel AI SDK), `@mastra/*` when orchestration is needed, `@modelcontextprotocol/sdk` for MCP.
-- **Testing**: `vitest` for unit/integration, `@playwright/test` for E2E, `@testing-library/*`.
+- **Tooling spine:** `typescript` 7, `@howells/lint` v4+, `@howells/typescript-config`, `turbo`, `husky`, `lint-staged`, `vitest` 5, `tsx`, `@howells/envy`.
+- **UI repos:** `next` 16, `react` 19, `tailwindcss` 4, `zod`, `lucide-react`, `motion` + `@howells/motion`, `cn`, `class-variance-authority`, `@base-ui/react`, `@tanstack/react-query`, `nuqs`, `next-themes`, `sonner`, `cmdk`, `@howells/hairline`, and `@patternmode/*` (`stacksheet`, `aperto`, `datagrid`, `filters`, `scrollframe`, `swatch`, etc.).
+- **Data & AI:** `drizzle-orm`, `drizzle-kit`, `@howells/neon`, `ai`, `@openrouter/ai-sdk-provider`, `@howells/fieldwork`, `@mastra/*`, `toolpick` (for >10–15 tool agents), `@modelcontextprotocol/sdk`.
+- **Testing:** `vitest` (with `fsModuleCache: true`, `maxWorkers: 2`, and `isolate: false` for pure-TS packages), `@playwright/test`, `@testing-library/*`.
 
-`tRPC` is deliberately rare; most repos favour server actions, the AI SDK, or plain typed fetch over a tRPC layer.
+`tRPC` is an intentional opt-in for same-workspace typed TS APIs; most single-app repos favour server composition, server actions, or plain typed fetch.
 
-## Skills and tools
+## Skills in regular use
 
-Measured from a month of actual invocations (both slash commands I type and skills invoked mid-task), not from repo mentions. Skills are installed globally and invoked on demand, never vendored into repos, so a repo grep badly undercounts them.
+Skills live globally (`~/Sites/skills` and installed partner skills), never vendored into repos. Most frequently reached for:
 
-Claude Code and Codex handle the development loop directly. Matt Pocock's skills provide general methods; the Howells collection remains specialist.
+- **UI & visual craft:** `chiaroscuro`, `maquette`, `zoetrope`, `reflow`, `typecase`, `signage`, `paste-up` (Paper decks).
+- **Code & architecture:** `fettle` (structural review), `failfast`, `unslop`, `componentize`, `codebase-design`, `marginalia`, `howells-lint`, `mastraudit`, `openrouter-decisions`.
+- **QA, browsing & launch:** `fieldtest`, `browse`, `launch`, `climb`, `reel`, `rostrum`.
+- **Planning & research:** `research`, `fieldwork`, `domain-modeling`, `grilling`, `memento`, `muster`, `salvage`, `deslop`, `nomen`, `surface`.
 
-**Most-used specialists**, roughly in order of how often I reach for them:
-
-- **chiaroscuro**: UI design direction and Tailwind v4 systems. My most-invoked individual skill by a wide margin; design direction is central to how I work, not a side concern.
-- **agent-browser** and **fieldtest**: browsing/dogfooding and evidence-backed rendered QA.
-- **foreman**: foreman-mode delegation, where the main loop plans and reviews while subagents write the code.
-- **grill-with-docs** / **domain-modeling**: Matt Pocock's skills for pinning the ubiquitous language before building.
-- **marginalia**: concise JSDoc on public APIs.
-- **mastraudit**: auditing Mastra implementations against current guidance.
-- **research** / **firecrawl-deep-research**: primary-source repository research and broader web research.
-- On-demand: **componentize** and **simplify** (structure); **nomen** (naming); **deslop** (prose); **surface** (agent-readability).
-
-**External skills I lean on:** Matt Pocock's engineering set (`domain-modeling`, `grill-with-docs`, `improve-codebase-architecture`, and the writing skills), the superpowers marketplace, and Vercel Labs' `agent-browser`. See [Development skills](./development-skills.md) for the current installed routing map.
+See [Development skills](./development-skills.md) for the full routing map.

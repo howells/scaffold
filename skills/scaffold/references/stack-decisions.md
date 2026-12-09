@@ -4,15 +4,13 @@ These are the current default decisions for new TypeScript product work and shar
 
 ## Core tools
 
-The default toolchain for new TypeScript work:
-
 - **Package manager:** `pnpm`
 - **Task runner:** Turborepo
 - **Language:** TypeScript
 - **Lint and format:** `@howells/lint` (Oxlint / Oxfmt)
 - **TypeScript config:** `@howells/typescript-config`
 - **Env parsing:** `@howells/envy`
-- **Git hooks:** `@howells/husky` with `lint-staged`
+- **Git hooks:** `husky` with `lint-staged` (format-only on commit)
 - **Runtime:** Node 24 LTS
 
 Shared config packages and each root `package.json` pin exact versions. This page records only major-version policy.
@@ -38,16 +36,13 @@ For published packages, test every runtime major still claimed in `engines`, eve
 
 ## Package manager
 
-- Use `pnpm`.
-- Pin `packageManager` in the root `package.json`.
+- Use `pnpm` and pin `packageManager` in the root `package.json`.
 - Prefer one lockfile at the repo root.
 - Put shared dependency versions in the `pnpm-workspace.yaml` catalog.
-- Keep pnpm settings, overrides, patches, and lifecycle-build policy in `pnpm-workspace.yaml`, not the ignored `package.json#pnpm` field.
+- Keep pnpm settings, overrides, patches, and `allowBuilds` policy in `pnpm-workspace.yaml`, not the ignored `package.json#pnpm` field.
 - Explicitly allow or deny dependency build scripts.
-- For serious public-facing repos, cool down newly published third-party versions; keep first-party or private exclusions exact and reviewed.
-- Test a frozen-lockfile install from a clean checkout in CI.
-- Use Node 24 LTS for development, CI, apps, and services.
-- Default workspace layout is:
+- For serious public-facing repos, cool down newly published third-party versions (`minimumReleaseAge`); keep first-party or private exclusions exact and reviewed.
+- Default workspace layout:
 
 ```yaml
 packages:
@@ -59,27 +54,19 @@ packages:
 
 Use Node 24 LTS as the Howells stack baseline.
 
-Defaults:
+- App and service repos: pin `engines.node` to `>=24 <25` and `.node-version` to `24` (or the current Node 24 LTS patch).
+- Published packages: keep runtime support back to Node 22 when the package does not need Node 24 APIs, while building and testing on Node 24.
 
-- app and service repos: pin `engines.node` to the Node 24 range (`>=24 <25`)
-- CI: Node 24
-- local version files: pin the latest Node 24 LTS patch
-- published packages: keep runtime support back to Node 22 when the package does not need Node 24 APIs, but build and test on Node 24
-
-Do not start new work on Node 20. It is end-of-life. Do not standardize on Node 26 until it reaches LTS.
+Do not start new work on Node 20 (end-of-life). Do not standardize on Node 26 until it reaches LTS.
 
 ## Turborepo
 
 Use Turbo as an orchestrator, not as a place to hide complexity.
 
-- Keep `turbo.json` small.
-- Keep cache disabled by default.
-- Keep `globalDependencies` limited to `.env` files.
-- Scope environment variables at the task level, not globally.
+- Keep `turbo.json` small with cache disabled by default (stale-cache failures have cost more than slower local runs).
+- Keep `globalDependencies` limited to `.env` files, and scope environment variables at the task level.
 - Put package-specific exceptions in leaf packages when needed.
 - Avoid deprecated `turbo run --parallel`; let persistent `dev` tasks run through task config.
-
-Active repos keep caching off because stale-cache failures have cost more than slower local runs.
 
 ## TypeScript
 
@@ -94,20 +81,15 @@ Use `@howells/typescript-config` and select the leaf preset explicitly:
 Rules:
 
 - do not reintroduce a vague `base.json`
-- keep shared presets thin
-- keep `paths` in the consumer repo, with targets relative to its config
+- keep shared presets thin; keep `paths` in the consumer repo with targets relative to its config
 - remove retired `baseUrl` and obsolete `ignoreDeprecations`
 - declare Node, worker and test ambient `types` in their owning leaf configs
 
-Native TypeScript 7 is the default for checking and supported declaration emission. Pin the reviewed stable compiler in the workspace catalog and verify the actual `tsc --version` from each checking package. Preserve the selected preset's target, DOM libraries and emit behavior.
-
-Scripts that import the JavaScript compiler API need a separate TypeScript 6 tooling dependency, such as `@typescript/typescript6`; keep application checking on native 7. Third-party parsers and declaration builders retain their supported compiler resolution until their own compatibility checks pass. Do not use a whole-workspace override to force their compiler version.
+Native TypeScript 7 is the default for checking and supported declaration emission. Pin the reviewed stable compiler in the workspace catalog and verify `tsc --version` from each checking package. Scripts that import the JavaScript compiler API need a separate TypeScript 6 tooling dependency (`@typescript/typescript6`); do not use a whole-workspace override to force third-party compiler versions.
 
 ## Linting and formatting
 
-Prefer the Oxlint/Oxfmt lane through `@howells/lint`.
-
-Default preset selection:
+Use the Oxlint/Oxfmt lane through `@howells/lint` (v4+):
 
 - non-React or server repo: `@howells/lint/oxlint/core`
 - React package: `@howells/lint/oxlint/react`
@@ -119,94 +101,57 @@ Rules:
 - avoid repo-local lint wrappers unless the repo has a genuinely unique constraint
 - do not install direct `oxlint`, `oxfmt`, Biome, Prettier, or ESLint dependencies in consumer repos
 - use `howells-check`, `howells-fix`, `howells-oxlint`, and `howells-oxfmt` instead of raw tool binaries
-- prefer inline suppressions over broad config weakening
-- keep format and lint behavior consistent across repos
-
-For env access, use `@howells/envy` lint helpers with Oxlint when a repo needs to enforce "no direct `process.env`" strongly.
+- prefer targeted inline suppressions with a reason (`howells/require-disable-reason`) over broad config weakening
+- use `@howells/envy` lint helpers with Oxlint when a repo enforces "no direct `process.env`"
 
 ## Environment variables
 
-Use `@howells/envy` for repos with runtime configuration.
+Use `@howells/envy` for repos with runtime configuration: schema in `packages/env`, explicit parsing, separate server and client env modules, direct `process.env` allowed only inside the env boundary, and provider env checks before deploy. Do not keep hand-written dotenv loading or ad hoc `process.env` reads once Envy owns that surface.
 
-Default approach:
+## Git hooks
 
-- put the schema in `packages/env`
-- parse explicitly by default
-- expose separate server and client env modules
-- allow direct `process.env` only inside the env boundary
-- run local env checks in `pnpm test`
-- run Vercel or Railway env checks before deploy
+Keep Git hooks minimal and fast enough that nobody bypasses them:
 
-Do not keep hand-written dotenv loading, ad hoc `process.env` reads, or provider env setup scripts once Envy can own that surface.
+- `prepare`: `husky`
+- `.husky/pre-commit`: `pnpm lint-staged`
+- No `pre-push` hook and no `prepush` script. Run `pnpm typecheck`, `pnpm lint`, and `pnpm test` directly before pushing.
 
-## Shared Git hooks
-
-Use `@howells/husky` for the standard immutable hook set. It owns Husky and keeps the hook behavior consistent across repositories.
-
-Default approach:
-
-- `prepare`: `howells-husky`
-- `pre-commit`: run `lint-staged`
-- `pre-push`: run `typecheck` and `lint` when the pushed ref is the checked-out `HEAD`
-
-`lint-staged` runs one glob and one command, `howells-oxfmt --write` over `*.{js,ts,jsx,tsx,json,jsonc,css,md,mdx}`. Staging formats and never lint-fixes. A repo whose lint findings sit above the house threshold (~40) still adopts the hooks: it gets a `lint:ratchet` script running `howells-ratchet` (comparing per-rule Oxlint counts against a checked-in `lint-baseline.json` that can only fall) rather than an exemption, and `prepush` calls that instead of the unratcheted `lint`. See `config-snippets.md` for the exact shapes.
-
-Change the shared package when the house hook contract needs to change. Don't edit generated `.husky` files in consuming repositories.
+`lint-staged` runs one glob and one command: `howells-oxfmt --write` over `*.{js,ts,jsx,tsx,json,jsonc,css,md,mdx}`. Staging formats and never lint-fixes. A repo with a large existing lint backlog uses `howells-ratchet` against a checked-in `lint-baseline.json` so counts can only fall. See [Config Snippets](./config-snippets.md) for exact shapes.
 
 ## Agent hooks
 
-Git hooks are the enforcement layer, because they see every change whichever tool made it: Claude Code, Codex, or a person. Agent hooks only tidy a session.
+Git hooks are the enforcement layer because they see every change regardless of harness (Claude Code, Codex, T3 Code, or manual edits). Agent hooks only tidy a session.
 
-- **Claude Code:** commit one `PostToolUse` hook, matcher `Edit|Write`, that formats the file just edited and nothing else. The snippet is in `config-snippets.md`. It follows the documented format-after-edit pattern and runs inside subagents too.
-- **No lint fixes anywhere automatic.** A lint autofix can change what code means. Four Vitest rules rewrite what a test asserts, and two of them weaken it: `prefer-to-be-truthy` turns `toBe(true)` into `toBeTruthy()`, `prefer-to-be-falsy` turns `toBe(false)` into `toBeFalsy()`, `prefer-strict-equal` turns `toEqual` into `toStrictEqual`, and `prefer-describe-function-title` turns a string title into a bare identifier. A test written to check a value is exactly true then passes for any truthy value. This ran first on every agent edit, then at every commit, and was found in both places on 2026-09-16: colorscope carried 276 weakened assertions and motif 121, one of which broke an env test. Autofix now runs only when a person asks for it, through `lint:fix`. Agent hooks format. Commits format. Lint reports on push and a person decides.
-- **Nothing that writes files on `Stop` or `SubagentStop`.** Those fire for every session and subagent in the checkout, so a repo-wide fix or format rewrites files other agents are still editing.
-- **No `|| true` or `2>/dev/null` on a formatter.** Four repos ran formatters that did not exist, and nobody saw, because the failure was hidden.
-- **Codex:** no project `.codex/hooks.json`. Codex passes `apply_patch` edits as `tool_input.command` with no file path, and most of its writes go through shell commands that tool hooks don't reliably see. `lint-staged` formats Codex's changes at commit.
+- **Claude Code:** commit one `PostToolUse` hook, matcher `Edit|Write`, that formats only the file just edited inside `$CLAUDE_PROJECT_DIR`. See [Config Snippets](./config-snippets.md).
+- **No lint fixes anywhere automatic.** A lint autofix can change what code means. Four Vitest rules rewrite what a test asserts, and two weaken it (`prefer-to-be-truthy` turns `toBe(true)` into `toBeTruthy()`; `prefer-to-be-falsy` turns `toBe(false)` into `toBeFalsy()`; `prefer-strict-equal` turns `toEqual` into `toStrictEqual`; `prefer-describe-function-title` turns a string title into a bare identifier). Measured on 2026-09-16: `colorscope` carried 276 weakened assertions and `motif` 121. Autofix runs only when requested via `lint:fix`.
+- **Nothing that writes files on `Stop` or `SubagentStop`.** Those fire across concurrent sessions and subagents and rewrite files other agents are still editing.
+- **No `|| true` or `2>/dev/null` on a formatter.** Hiding errors masks missing binaries.
+- **Codex:** no project `.codex/hooks.json`; `lint-staged` formats changes at commit.
 
 ## Deploying to Vercel
 
-Production deploys are manual. Nothing ships on a push.
-
-- **The deploy is one script.** `pnpm deploy:prod` runs `vercel pull --yes --environment=production`, `vercel build --prod` and `vercel deploy --prebuilt --prod`, each with `--scope`, on the Mac. Add a Linux-container build only where a project has native dependencies that must be built for Linux, and keep it as one script.
-- **Nothing deploys from hosted CI.** Vercel has no OIDC route for CLI deploys, so a hosted deploy would need a long-lived token secret in the repository. The production deploy is `pnpm deploy:prod`, run from the Mac.
+Production apps build natively on **Vercel** from pushes to `main`, with branch/PR/Dependabot previews disabled by default and light build settings (`HUSKY=0`, filtered offline-first installs, zero-cost ignore gates for monorepos, and Turbopack cache preservation). Local prebuilt deploys (`vercel build --prod && vercel deploy --prebuilt`) are retired. Full configuration lives in [Deployment Defaults](./deployment-defaults.md).
 
 ## UI stack
 
-For new UI repos:
-
-- Next.js App Router
-- React
-- Tailwind CSS v4
-- Base UI primitives (`@base-ui/react`)
-- `motion` for animation, imported from `motion/react` in React code
-- the Patternmode theme, `@howells/motion` and `@patternmode/*` components as the starting point
-- Storybook only for complex shared UI
-
-Use Base UI as the primitive layer for new repos. shadcn now defaults to Base UI, so `npx shadcn init` scaffolds Base UI-backed components. Base UI ships as a single package, `@base-ui/react` — do not split it into per-component packages.
-
-Radix stays a supported deliberate opt-out. Choose it with `npx shadcn init -b radix` when a repo has a concrete reason. On Radix, use the unified `radix-ui` package. Do not install the split per-component Radix packages.
-
-Share structural decisions; keep brand and product expression local.
+For new UI repos, start from Patternmode as documented in [UI Projects](./ui-projects.md): Next.js App Router, React, Tailwind CSS v4, Base UI (`@base-ui/react`), `motion` (imported from `motion/react`), `@howells/motion`, and `@patternmode/*` components. Radix (`radix-ui`, never split `@radix-ui/*`) is the deliberate opt-out via `npx shadcn init -b radix`.
 
 ### Next.js baseline
 
 - Turbopack is the default bundler.
 - Adopt Cache Components (`use cache`) as the caching model.
-- Use `proxy.ts` for request interception. `middleware.ts` is deprecated. This repo ships a `proxy.ts` example itself — markdown content negotiation on the docs routes.
+- Use `proxy.ts` for request interception; `middleware.ts` is deprecated. This repo ships a `proxy.ts` example for markdown content negotiation on docs routes.
+- **Intent-based preloading for interactive apps:** code-split heavy client overlays (`next/dynamic` / `React.lazy`) out of cold public bundles and warm their chunks + React Query caches on hover/focus dwell (~65 ms, canceled on leave/blur, skipping speculative hover when `saveData` is set) plus immediate `pointerdown`. Under Next.js 16 `partialPrefetching`, `<Link prefetch="auto">` warms only the shared App Shell — gate `prefetch={true}` on intent for high-value detail links rather than firing unconditional prefetches across a full card grid.
 
 ## Client data fetching
 
 Use `@tanstack/react-query` for all client-side data fetching. No raw `fetch` in components.
 
-Rules:
-
-- Create a `lib/api.ts` with typed hooks (`usePersonas`, `useEvaluation`, etc.) wrapping `useQuery` and `useMutation`
-- Create a `lib/query-provider.tsx` client component with `QueryClientProvider`
-- Server Components fetch data directly from the database or internal packages — React Query is only for client components
-- Mutations should invalidate related query keys on success
-- SSE streams and one-shot fire-and-forget fetches are the only exceptions to using React Query
-
-Pattern:
+- Create a `lib/api.ts` (or `query-options.ts`) with typed query option factories and hooks wrapping `useQuery` and `useMutation`.
+- Create a `lib/query-provider.tsx` client component with `QueryClientProvider`.
+- Server Components fetch data directly from the database or internal packages — React Query is only for client components.
+- Mutations invalidate related query keys on success.
+- SSE streams and one-shot fire-and-forget fetches are the only exceptions.
 
 ```ts
 // lib/api.ts
@@ -220,7 +165,11 @@ export function usePersonas() {
 export function useUpdatePersona() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, data }) => apiFetch(`/api/personas/${id}`, { method: "PUT", ... }),
+    mutationFn: ({ id, data }) =>
+      apiFetch(`/api/personas/${id}`, {
+        method: "PUT",
+        body: JSON.stringify(data),
+      }),
     onSuccess: (_, { id }) => {
       qc.invalidateQueries({ queryKey: ["personas"] });
       qc.invalidateQueries({ queryKey: ["personas", id] });
@@ -231,83 +180,18 @@ export function useUpdatePersona() {
 
 React Query owns loading, errors, caching, and invalidation. Do not rebuild that state with `useEffect`, `useState`, and `fetch`.
 
-## Dependency standard
-
-Active repos share a dependency baseline as well as configuration.
-
-An August 2026 direct-root scan across the local Git checkouts, deduplicated by repository path, found the strongest signals in `typescript` (54), `@howells/lint` (44), `@howells/typescript-config` (32), `turbo` (31), `lint-staged` (29), `vitest` (25), `tsx` (20), and `zod` (19). This broad inventory includes client repositories and documentation mirrors, so use it to rank recurrence rather than to claim that every checkout independently chose the package.
-
-The packages that recur most often in UI work are:
-
-- `motion`
-- `lucide-react`
-- `zod`
-- `cn`
-- `sonner`
-- `nuqs`
-- `next-themes`
-- `date-fns`
-- `@tanstack/react-query`
-- `usehooks-ts`
-- `@base-ui/react`
-- `@howells/envy`
-
-Repeated package names across Turborepos define these default boundaries:
-
-- first tier: `db`, `ui`, `env`
-- second tier: `tailwind-config`, `utils`, `motion`, `auth`, `mastra`, and `trpc` when a same-workspace API needs it
-- optional but frequent: `assets`, `upload`, `storage`, `config`
-
-The detailed policy lives in [Default Dependencies](./default-dependencies.md).
-
-For media-heavy projects, there is also a platform-level default:
-
-- use `@howells/motif-sdk` for product image generation, editing, and fal utility integration
-- use `@howells/motif-cli` for scriptable and agent-facing creative automation; prefer its JSON/NDJSON output, semantic exit codes, and live `--describe` schema
-- prefer the house media storage platform for image, vector, and general media storage/delivery
-
-Full-stack apps also share this architecture:
-
-- server composition for app-internal behavior, `tRPC` for same-workspace typed clients, and OpenAPI/oRPC for separate consumers
-- React Query for server state
-- Drizzle plus Neon for persistence
-
-The detailed guidance lives in [Architecture Defaults](./architecture-defaults.md).
-
 ## AI, agents, and MCP
 
-AI-capable repos use this starting shape.
+AI-capable repos use this starting shape (full details in [Architecture Defaults](./architecture-defaults.md) and [Agentic Development](./agentic-development.md)):
 
-Default package choices:
-
-- `ai` for the Vercel AI SDK surface
-- Motif's SDK or CLI when image generation, image editing, media utilities, or agent-facing automation are part of the product
-- `zod` for structured model IO and tool schemas
-- `@mastra/core` and `mastra` when the repo needs agent orchestration, memory, observability, or workflow structure
-- `@modelcontextprotocol/sdk` when the repo exposes MCP tools, resources, or transports
-- provider packages such as `@ai-sdk/openai`, `@ai-sdk/anthropic`, `@ai-sdk/google`, only when OpenRouter can't serve a need; `@openrouter/ai-sdk-provider` is the route for AI SDK code
-
-### Model access
-
-Model picks are repo-local: one `models.ts` names the model for each job the repo does, as an OpenRouter model ID, with the request settings measured alongside it. Callers import it and never write a model string, so changing a pick is one edit. Mastra takes a pick as `openrouter/${models.agent}`; AI SDK code passes it to `@openrouter/ai-sdk-provider`. Formguide holds the comparisons behind each pick. [Architecture Defaults](./architecture-defaults.md) gives the module shape.
-
-OpenRouter is the only route. A direct `@ai-sdk/*` provider is the escape hatch for a capability OpenRouter lacks, and it still takes its model ID from the repo's `models.ts`.
-
-Default boundaries:
-
-- `packages/mastra` for agents, tools, workflows, storage, memory, observability, scorers and the Mastra MCP server
-- `packages/mcp` only for a standalone read-only MCP server without Mastra
-- `packages/cli` when operations need a real command line
-
-Do not scatter raw provider clients or model strings through app routes.
-
-Use [Agentic Development](./agentic-development.md) for Mastra, agentsurface.dev, MCP, tool design, workflows, memory, and observability guidance.
+- **Model access:** OpenRouter is the single route, including embeddings. Each repo keeps one `models.ts` naming the model and measured settings for each job; callers never write raw model strings. Direct `@ai-sdk/*` providers are the escape hatch only for capabilities OpenRouter lacks.
+- **Bounded judgments:** OpenRouter Decisions API (`openrouter-decisions` skill) for classification, routing, triage/dismissal gates, grounding checks, moderation, and image `Box` location instead of prompt-and-parse LLM calls.
+- **Web search, crawl, extraction, and document parsing:** `@howells/fieldwork` (Fieldwork SDK / MCP) instead of wiring Exa, Firecrawl, Tavily, or parsers separately.
+- **Image generation and media utilities:** `@howells/motif-sdk` and `@howells/motif-cli` in front of fal.ai.
+- **Agent orchestration:** `ai` + `@openrouter/ai-sdk-provider` + `zod` for simple calls; `@mastra/core` + `mastra` in `packages/mastra` for multi-step agents, tools, workflows, memory, or observability; `toolpick` when an agent crosses ~10–15+ tools; `packages/mcp` only for a standalone read-only MCP server without Mastra.
 
 ## Documentation
 
-If the repo needs a docs site:
+If the repo needs a docs site, prefer Fumadocs on Next.js. Otherwise keep docs as plain Markdown until the repo actually needs a docs UI.
 
-- prefer Fumadocs for Next.js-based docs experiences
-- otherwise keep docs as plain Markdown until the repo actually needs a full docs UI
-
-Do not install a docs framework out of habit.
+See also: [Default Dependencies](./default-dependencies.md), [Architecture Defaults](./architecture-defaults.md), [Package Boundaries](./package-boundaries.md).

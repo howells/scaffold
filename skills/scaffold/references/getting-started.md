@@ -1,107 +1,46 @@
 # Getting started
 
-Use this sequence when creating a new repo.
-
-These defaults are tuned for new TypeScript, UI, data, agent, and package work. Do not let legacy PHP/Craft dependencies influence the default shape of a new repo.
+Use this sequence when creating a new repo. These defaults are tuned for TypeScript, UI, data, agent, and package work; do not let legacy PHP/Craft dependencies shape a new repo.
 
 ## 1. Choose the repo shape
 
-Default to a `pnpm` monorepo:
+Pick the archetype first from [Repo Archetypes](./repo-archetypes.md) — that drives workspace layout, dependencies, and deployment. Default to a `pnpm` monorepo (`apps/`, `packages/`, `docs/`) once multiple apps or shared packages exist; keep a single-purpose tool or docs site as a single package until a second concern earns a monorepo.
 
-```text
-apps/
-packages/
-docs/
-```
+## 2. Choose only the capabilities the project needs
 
-Add another top-level glob only when it has a clear owner and purpose.
-
-Before creating files, choose the repo archetype from [Repo Archetypes](./repo-archetypes.md). That decision should drive the package graph, deployment target, and dependency baseline.
-
-## 2. Decide whether this is a UI project
-
-If the project ships a UI:
-
-- start from Patternmode as described in [UI Projects](./ui-projects.md)
-- default to Next.js App Router
-- keep shared primitives in a package, not in the app
-- add Storybook only when a complex shared UI package needs reviewing in isolation
-
-If the project is not UI-first:
-
-- still use the same `pnpm`, TypeScript, Oxlint/Oxfmt, `@howells/husky`, and Turbo baseline
-- prefer thinner workspace structure and fewer packages
-
-If this is a full-stack product app rather than a simple UI shell:
-
-- treat Drizzle and Neon as the default persistence architecture, and React Query as the default when the client owns server-state
-- choose the narrowest typed API boundary: server composition for app-internal work, `tRPC` for same-workspace consumers, and a versioned OpenAPI/oRPC contract for separately deployed or non-TypeScript consumers
-- split shared infra into packages instead of burying it in one app
-- use `@howells/envy` for typed env parsing and deployment env checks when runtime env exists
-- default package boundaries to `db`, `ui`, `env`, `tailwind-config` and `motion`; add `trpc`, `auth`, `mastra`, `assets`, or `upload` only where the repo actually needs them
-
-If the repo is AI-capable, agent-heavy, or ingestion-heavy:
-
-- keep the model for each job, and its measured settings, in one repo-local `models.ts` rather than writing model strings in app code
-- use `@howells/motif-sdk` and `@howells/motif-cli` for fal.ai image generation, editing, utility media tools, and agent-facing creative automation
-- put agent code in `packages/mastra`; add `mcp` only for a standalone read-only server and `cli` only for a real command line
-- use Mastra when the work is agent orchestration, memory, observability, or MCP-adjacent workflow, not for one-off model calls
-- use `zod` for tool, model IO, and transport contracts
-- use [Agentic Development](./agentic-development.md) before scaffolding agent-facing surfaces
+- **UI project:** start from Patternmode ([UI Projects](./ui-projects.md)) on Next.js App Router, Tailwind CSS v4, and Base UI (`@base-ui/react`); add Storybook only for complex shared UI.
+- **Full-stack product app:** Drizzle + Neon via `@howells/neon` ([Neon](./neon.md)), WorkOS auth, React Query for client server-state, `@howells/envy` in `packages/env`, and the narrowest typed API seam (`tRPC` opt-in for same-workspace TS clients; OpenAPI/oRPC for external consumers).
+- **AI or agent-capable repo:** repo-local `models.ts` over OpenRouter (including embeddings), OpenRouter Decisions API for bounded judgments, `@howells/fieldwork` for web search/crawl/parse, `howells/motif` for fal.ai image/media generation, `packages/mastra` (plus `toolpick` above ~10–15 tools) when multi-step orchestration is needed, and `packages/mcp` only for a standalone read-only MCP server ([Agentic Development](./agentic-development.md)).
 
 ## 3. Create the baseline files first
 
-Start with these files before writing app code:
+Start with the snippets in [Config Snippets](./config-snippets.md):
 
-- `package.json`
-- `.node-version`
-- `pnpm-workspace.yaml`
-- `turbo.json`
-- `oxlint.config.ts`
-- `oxfmt.config.ts`
-- `tsconfig.json`
-- `components.json` for UI repos
-- `AGENTS.md`
+- `package.json` & `.node-version` (`24`)
+- `pnpm-workspace.yaml` & `turbo.json` (monorepos)
+- `oxlint.config.ts` (spelled `.ts`) & `oxfmt.config.ts`
+- `tsconfig.json` (explicit `@howells/typescript-config` leaf preset)
+- `.husky/pre-commit` (`pnpm lint-staged`) & `.claude/settings.json` (scoped format hook)
+- `components.json` (UI repos)
+- `vercel.json` (web apps: `main`-only Git deploys, `HUSKY=0` offline-first install, ignore gate in monorepos)
+- `AGENTS.md` (short, under 300 words, pointing to `~/Sites/home/docs/agents/*`)
 
-Use the snippets in [Config Snippets](./config-snippets.md).
+Choose initial package seams with [Package Boundaries](./package-boundaries.md).
 
-Choose the first package boundaries with [Package Boundaries](./package-boundaries.md). Keep shared infrastructure out of app code.
+## 4. Install the shared toolchain
 
-## 4. Install the shared config packages
+- `@howells/lint`, `@howells/typescript-config`, `typescript`, `husky`, `lint-staged`, `tsx`, `vitest`, plus `turbo` (monorepos) and `@howells/envy` (when runtime env exists).
+- Do not install direct `oxlint`, `oxfmt`, Biome, Prettier, or ESLint dependencies.
 
-For the current house baseline:
+## 5. Keep scripts standard
 
-- `@howells/lint`
-- `@howells/typescript-config`
-- `turbo`
-- `typescript`
-- `@howells/husky`
-- `lint-staged`
-- `tsx`
-- `vitest`
-- `@howells/envy` when the repo has runtime env
+Use the fixed root vocabulary (`dev`, `build`, `test`, `typecheck`, `lint`, `lint:fix`, `prepare`) plus explicit action verbs (`db:*`, `deploy:*`, `generate:*`, `e2e`, `release`). See [package.json: scripts and versions](./package-scripts.md) for banned names.
 
-Do not install direct `oxlint` or `oxfmt` dependencies. Use the `@howells/lint` Oxlint/Oxfmt lane.
+## 6. Wire the agent layer lightly
 
-## 5. Keep the scripts standard
-
-Use the fixed root vocabulary: `dev`, `build`, `test`, `typecheck`, `lint`, `lint:fix`, `prepush` and `prepare`, plus verbs that act, such as `db:*`, `deploy:*` and `generate:*`. [package.json: scripts and versions](./package-scripts.md) defines each one and lists the banned names.
-
-## 6. Add the agent and rules layer deliberately
-
-Every repo should have a concise `AGENTS.md`. Add platform-specific configuration only for tools the repo uses.
-
-- keep `AGENTS.md` short and focused on repo-specific constraints
-- add assistant-specific MCP config only when the repo benefits from project-specific servers
-- rely on the coding assistant's native capabilities and the [development skill map](./development-skills.md) for explicit planning, implementation, review, testing, and architecture methods
-- keep repo-local rules small; use project-specific instructions only when the repo has conventions the model and installed skills cannot infer
-- use independent skills from `~/Sites/skills` for specialist work such as UI polish, browser field testing, package extraction, boundary checks, naming, prose cleanup, and plugin packaging
-
-Start with `AGENTS.md`. Add Codex, Claude Code, Cursor, MCP, or workflow support only when used.
+Keep one short `AGENTS.md` (no `CLAUDE.md`) and rely on globally installed skills ([Development Skills](./development-skills.md)) rather than copying skill instructions into product repos.
 
 ## 7. Verify the baseline before feature work
-
-Run these before feature work:
 
 ```bash
 pnpm install
@@ -111,27 +50,16 @@ pnpm build
 pnpm test
 ```
 
-Fix this gate before feature work.
+Confirm the first `pnpm lint` run shows `anti-slop(...)` / `unicorn(...)` rules (proving `oxlint.config.ts` loaded).
 
 ## 8. Record intentional deviations
 
-If you do not use the default stack, write down the reason early:
+When departing from a house default (framework, persistence, auth, API seam, env layer, UI baseline, or Actions/CI), write a brief ADR under `docs/adr/` so the decision is not reopened in future sessions.
 
-- why not Next.js for a UI app
-- why not Drizzle and Neon for persistence
-- why the chosen API boundary fits its consumers and deployment shape
-- why model picks do not live in one repo-local module
-- why not `@howells/envy` for runtime env
-- why not the Patternmode theme and components
+## 9. Set the deployment shape early
 
-Recorded deviations prevent the same decision from being reopened in every repo.
+Use [Deployment Defaults](./deployment-defaults.md) and [npm Publishing](./npm-publishing.md):
 
-## 9. Pick the deployment shape early
-
-Do not leave hosting and runtime shape implicit.
-
-Use [Deployment Defaults](./deployment-defaults.md) to choose between:
-
-- Vercel for Next.js apps, docs, and Storybook-like web surfaces
-- Railway for worker-heavy or service-heavy systems
-- the house media storage packages when the project has real media storage and delivery needs
+- **Vercel:** light native `main`-only builds for Next.js apps and docs
+- **Railway:** worker-heavy or multi-service backends
+- **GitHub Actions:** disabled on non-publishing repos; OIDC `release.yml` only for npm packages
