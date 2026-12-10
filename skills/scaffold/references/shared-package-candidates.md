@@ -20,7 +20,7 @@ Treat these as canonical shared packages:
 
 ## Retired / do not adopt for new work
 
-- `@howells/ai` — replaced by a repo-local `models.ts` (see [ADR 0003](../adr/0003-model-choice-is-repo-local.md))
+- `@howells/ai` — replaced by a repo-local `models.ts` (see [ADR 0003](https://scaffold.danielhowells.com/docs/adr/0003-model-choice-is-repo-local))
 - `@howells/husky` — replaced by plain `husky` + `lint-staged`
 - `@howells/mastra` (and `@howells/neon/mastra`) — retiring; keep Mastra wiring directly in repo-local `packages/mastra`
 - `@howells/envelope` — unmaintained
