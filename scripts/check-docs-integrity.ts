@@ -18,7 +18,11 @@ const filesBelow = (directory: string, extension: string): string[] =>
     return entry.name.endsWith(extension) ? [entryPath] : [];
   });
 
-const markdownTargetExists = (source: string, rawTarget: string): boolean => {
+const markdownTargetExists = (
+  source: string,
+  rawTarget: string,
+  boundary: string
+): boolean => {
   const target = decodeURIComponent(
     rawTarget.split("#", 1)[0]?.split("?", 1)[0] ?? ""
   );
@@ -34,7 +38,7 @@ const markdownTargetExists = (source: string, rawTarget: string): boolean => {
 
   const absolute = path.resolve(path.dirname(source), target);
 
-  if (!absolute.startsWith(`${root}/`)) {
+  if (!absolute.startsWith(`${boundary}/`)) {
     return false;
   }
 
@@ -74,10 +78,31 @@ for (const file of markdownFiles) {
   for (const match of body.matchAll(MARKDOWN_LINK)) {
     const target = match.groups?.target;
 
-    if (target !== undefined && !markdownTargetExists(file, target)) {
+    if (target !== undefined && !markdownTargetExists(file, target, root)) {
       failures.push(
         `${path.relative(root, file)}: missing link target ${target}`
       );
+    }
+  }
+}
+
+const skillReferencesDir = path.join(root, "skills", "scaffold", "references");
+
+if (existsSync(skillReferencesDir)) {
+  for (const file of filesBelow(skillReferencesDir, ".md")) {
+    const body = readFileSync(file, "utf-8");
+
+    for (const match of body.matchAll(MARKDOWN_LINK)) {
+      const target = match.groups?.target;
+
+      if (
+        target !== undefined &&
+        !markdownTargetExists(file, target, skillReferencesDir)
+      ) {
+        failures.push(
+          `${path.relative(root, file)}: broken or out-of-bundle link target ${target}`
+        );
+      }
     }
   }
 }
@@ -121,6 +146,14 @@ const homePage = readFileSync(
   path.join(root, "src", "app", "page.tsx"),
   "utf-8"
 );
+
+for (const rootDoc of ["getting-started", "principles"]) {
+  if (!skillMd.includes(`references/${rootDoc}.md`)) {
+    failures.push(
+      `skills/scaffold/SKILL.md: missing entry for references/${rootDoc}.md`
+    );
+  }
+}
 
 for (const slug of referenceSlugs) {
   if (!referenceMetaPages.has(slug)) {

@@ -71,8 +71,17 @@ const stripFrontmatter = (text: string, sourceLabel: string): string => {
   return body;
 };
 
+const ADR_LINK = /\(\.\.\/adr\/(?<slug>[^)#\s]+?)\.md(?<hash>#[^)\s]*)?\)/gu;
+
 const flattenReferenceLinks = (text: string): string =>
   text.split("./reference/").join("./");
+
+const rewriteOutOfBundleLinks = (text: string): string =>
+  text.replaceAll(
+    ADR_LINK,
+    (_match, slug: string, hash: string | undefined) =>
+      `(https://scaffold.danielhowells.com/docs/adr/${slug}${hash ?? ""})`
+  );
 
 const listFlatMarkdown = (dir: string): string[] =>
   readdirSync(dir)
@@ -125,7 +134,13 @@ const generate = (): Map<string, Buffer> => {
       `docs/${name}`
     );
 
-    add(name, Buffer.from(flattenReferenceLinks(stripped), "utf-8"));
+    add(
+      name,
+      Buffer.from(
+        rewriteOutOfBundleLinks(flattenReferenceLinks(stripped)),
+        "utf-8"
+      )
+    );
   }
 
   for (const name of listFlatMarkdown(path.join(DOCS, "reference"))) {
@@ -136,7 +151,7 @@ const generate = (): Map<string, Buffer> => {
       `docs/reference/${name}`
     );
 
-    add(name, Buffer.from(stripped, "utf-8"));
+    add(name, Buffer.from(rewriteOutOfBundleLinks(stripped), "utf-8"));
   }
 
   return tree;
