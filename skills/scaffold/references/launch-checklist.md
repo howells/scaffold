@@ -1,6 +1,6 @@
 # Launch checklist
 
-Use this for a new repo or before shipping an aligned existing repo. For a live web app pre-launch sweep across rendered UX, SEO, perf, and errors, also run the `launch` and `fieldtest` skills.
+Use this for a new repo or before shipping an aligned existing repo. For a live web app pre-launch sweep across rendered UX, SEO, perf, and errors, also run the `fieldtest` skill and ask the user to type `/launch`, which agents cannot start themselves.
 
 ## Baseline & config
 
