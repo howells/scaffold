@@ -17,9 +17,9 @@ pnpm add @patternmode/stacksheet @howells/motion
 ```
 
 - `shadcn init -d` takes the current defaults: Base UI (`@base-ui/react`) and the `base-nova` preset.
-- The theme item writes `app/globals.css` (light and dark tokens, radii, shadows, 14px body base with Inter's `cv` features) and adds `@fontsource-variable/inter`. Remove the Geist `next/font/google` wiring that `create-next-app` leaves in `app/layout.tsx`.
+- The theme item writes `app/globals.css` (light and dark tokens, radii, shadows, 14px body base with Inter's `cv` features) and adds the three faces: `inter-ui`, `@fontsource-variable/hedvig-letters-serif` and `@fontsource-variable/geist-mono`. Remove the Geist `next/font/google` wiring that `create-next-app` leaves in `app/layout.tsx`.
 - Install components as npm packages pinned in the workspace catalog. Use the `@patternmode` shadcn registry namespace (`"registries": { "@patternmode": "https://patternmode.com/r/{name}.json" }`) only when a repo genuinely needs to vendor and edit a component's source.
-- Follow the [Patternmode style guide](https://github.com/howells/patternmode/blob/main/docs/style.md) for typography roles, and take durations, easings, and springs from `@howells/motion`.
+- Set text with the theme's nine type roles (`type-hero` to `type-label`), described in the comments of `packages/theme/registry/theme/theme.css` in the Patternmode repo. Hedvig is for marketing at hero and display size only. Take durations, easings, and springs from `@howells/motion`.
 
 ## Pattern components
 
