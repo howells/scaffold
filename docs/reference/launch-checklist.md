@@ -16,7 +16,7 @@ Use this for a new repo or before shipping an aligned existing repo. For a live 
 - `oxlint.config.ts` (spelled `.ts`, verified to load `anti-slop(...)` / `unicorn(...)`) and `oxfmt.config.ts` use `@howells/lint` presets with no direct `oxlint`/`oxfmt`/Biome/Prettier/ESLint deps
 - `tsconfig.json` extends explicit `@howells/typescript-config` leaf presets (no vague `base.json`)
 - `husky` + `lint-staged` installed with format-only `.husky/pre-commit` (`howells-oxfmt --write`) and scoped `.claude/settings.json` `PostToolUse` format hook
-- Vitest bounded (`maxWorkers: 2`, `fsModuleCache: true`, `isolate: false` on pure-TS suites) and Playwright bounded (`workers: isCi ? 1 : 2`)
+- Vitest bounded (`maxWorkers: 4`, `fsModuleCache: true`, `isolate: false` on pure-TS suites) and Playwright bounded (`workers: isCi ? 1 : 2`)
 - `AGENTS.md` exists, is under 300 words, has no sibling `CLAUDE.md`, and points to `~/Sites/home/docs/agents/{issue-tracker,triage-labels,domain}.md`
 
 ## UI projects

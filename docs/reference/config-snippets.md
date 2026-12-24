@@ -179,8 +179,8 @@ In a monorepo, scope `installCommand` with `--filter web...`, build the app dire
 
 Vitest defaults to `os.availableParallelism()` forked Node processes per runner, and Playwright defaults to half of CPU cores locally. Across a Turbo fan-out or 4–6 concurrent agent sessions, uncapped runners thrash CPU and RAM.
 
-- **Monorepos with uniform Vitest suites:** prefer a single root `vitest.config.ts` with `projects: ["apps/*", "packages/*"]`, `fsModuleCache: true`, and `maxWorkers: 2`–`4` (and repeat `maxWorkers: 2` in each package config so `pnpm --filter <pkg> test` stays bounded).
-- **Monorepos using `turbo run test`:** keep `"test": "turbo run test --concurrency=2"` at the root and cap every package at `maxWorkers: 2` (in `vitest.config.ts` or `vitest run --maxWorkers=2`).
+- **Monorepos with uniform Vitest suites:** prefer a single root `vitest.config.ts` with `projects: ["apps/*", "packages/*"]`, `fsModuleCache: true`, and `maxWorkers: 4` (and repeat it in each package config so `pnpm --filter <pkg> test` stays bounded).
+- **Monorepos using `turbo run test`:** keep `"test": "turbo run test --concurrency=2"` at the root and cap every package at `maxWorkers: 4` (in `vitest.config.ts` or `vitest run --maxWorkers=4`).
 - **Pure TypeScript packages (`isolate: false`):** for packages with no shared mutable module state, setting `isolate: false` gives a 5–10× speedup (most of `bun test`'s headline speed without leaving Vitest). Keep isolation on for DOM, stateful, or mock-heavy suites.
 - **Playwright:** set `workers: isCi ? 1 : 2` explicitly (never leave `workers` `undefined` locally).
 
@@ -193,7 +193,7 @@ export default defineConfig({
     environment: "node",
     fsModuleCache: true,
     isolate: false, // omit for DOM or stateful suites
-    maxWorkers: 2,
+    maxWorkers: 4,
   },
 });
 ```
