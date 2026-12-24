@@ -40,8 +40,8 @@ Authoritative pinned versions live in [Stack Decisions](./stack-decisions.md) an
 Skills live globally (`~/Sites/skills` and installed partner skills), never vendored into repos. Most frequently reached for:
 
 - **UI & visual craft:** `chiaroscuro`, `maquette`, `zoetrope`, `reflow`, `typecase`, `signage`, `paste-up` (Paper decks).
-- **Code & architecture:** `fettle` (structural review), `failfast`, `unslop`, `componentize`, `codebase-design`, `marginalia`, `howells-lint`, `mastraudit`, `openrouter-decisions`.
+- **Code & architecture:** `fettle` (structural review), `failfast`, `componentize`, `codebase-design`, `marginalia`, `howells-lint`, `mastraudit`, `openrouter-decisions`.
 - **QA, browsing & launch:** `fieldtest`, `browse`, `launch`, `climb`, `reel`, `rostrum`.
-- **Planning & research:** `research`, `fieldwork`, `domain-modeling`, `grilling`, `memento`, `muster`, `salvage`, `deslop`, `nomen`, `surface`.
+- **Planning & research:** `research`, `fieldwork`, `domain-modeling`, `grilling`, `muster`, `salvage`, `deslop`, `nomen`, `surface`.
 
 See [Development skills](./development-skills.md) for the full routing map.
