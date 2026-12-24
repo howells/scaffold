@@ -23,7 +23,7 @@ Every repo has one instruction file, `AGENTS.md`, and no `CLAUDE.md`. Claude Cod
   - **Triage labels:** pointing to `~/Sites/home/docs/agents/triage-labels.md`
   - **Domain docs:** single-context or multi-context, pointing to `~/Sites/home/docs/agents/domain.md`
 
-Keep `AGENTS.md` short, direct, and operational (under 300 words, linking `docs/` pages when irreducible detail is larger). Leave out anything global `AGENTS.md` already states (bounded test runners, PID-only process stopping, disk/CPU checks, cheap-model delegation, release cadence, Paper-only decks), any version numbers in prose, and any incident stories.
+Keep `AGENTS.md` short, direct, and operational (under 300 words, linking `docs/` pages when irreducible detail is larger). Leave out anything global `AGENTS.md` already states (working on `main` without PRs, shipping without asking, other people's uncommitted work, bounded test runners, PID-only process stopping, disk/CPU checks, cheap-model delegation, release cadence, Paper-only decks), any version numbers in prose, and any incident stories. An "ask first" line belongs there only for something particular to the project, such as live client data, a permanent publish or a paid run.
 
 ## Installed skills
 
