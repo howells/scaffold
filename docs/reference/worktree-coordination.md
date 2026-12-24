@@ -5,7 +5,7 @@ description: "Local-checkout-first operation across coding harnesses, when a wor
 
 # Checkout coordination
 
-Work directly in the project's existing checkout (`~/Sites/<project>`) by default across Claude Code, Codex, T3 Code, and other harnesses. Branches and pull requests stay in the existing checkout.
+Work directly in the project's existing checkout (`~/Sites/<project>`) by default across Claude Code, Codex, T3 Code, and other harnesses. Commit and push straight to the default branch, with no feature branches or pull requests unless someone outside the project has to review.
 
 Give a delegated agent, subagent, or new thread its own Git worktree **only when it will edit the same files as other work running at the same time**, or when Daniel explicitly requests isolation. Read-only, scheduled, and check-only tasks never get a worktree. Before creating a worktree or starting heavy parallel work, check free disk space, memory pressure, and CPU load, and adjust concurrency accordingly.
 
