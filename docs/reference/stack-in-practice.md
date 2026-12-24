@@ -36,7 +36,7 @@ Authoritative pinned versions live in [Stack Decisions](./stack-decisions.md) an
 - **Tooling spine:** `typescript` 7, `@howells/lint` v4+, `@howells/typescript-config`, `turbo`, `husky`, `lint-staged`, `vitest` 5, `tsx`, `@howells/envy`.
 - **UI repos:** `next` 16, `react` 19, `tailwindcss` 4, `zod`, `lucide-react`, `motion` + `@howells/motion`, `cn`, `class-variance-authority`, `@base-ui/react`, `@tanstack/react-query`, `nuqs`, `next-themes`, `sonner`, `cmdk`, `@howells/hairline`, and `@patternmode/*` (`stacksheet`, `aperto`, `datagrid`, `filters`, `scrollframe`, `swatch`, etc.).
 - **Data & AI:** `drizzle-orm`, `drizzle-kit`, `@howells/neon`, `ai`, `@openrouter/ai-sdk-provider`, `@howells/fieldwork`, `@mastra/*`, `toolpick` (for >10–15 tool agents), `@modelcontextprotocol/sdk`.
-- **Testing:** `vitest` (with `fsModuleCache: true`, `maxWorkers: 2`, and `isolate: false` for pure-TS packages), `@playwright/test`, `@testing-library/*`.
+- **Testing:** `vitest` (with `fsModuleCache: true`, `maxWorkers: 4`, and `isolate: false` for pure-TS packages), `@playwright/test`, `@testing-library/*`.
 
 `tRPC` is an intentional opt-in for same-workspace typed TS APIs; most single-app repos favour server composition, server actions, or plain typed fetch.
 
