@@ -33,6 +33,14 @@ Add optional packages (`trpc`, `auth`, `ai`, `mastra`, `mcp`, `assets`, `upload`
 
 Prefer a named domain boundary over a generic `shared` package. Enforce the graph in code with `@howells/boundaries` when a repo has enough packages for accidental imports to become likely.
 
+## Check one public import
+
+Pass plain values into calculations and business rules. Keep database reads, editor state and network calls in the caller. A module inside the app is enough when only that app needs it.
+
+When changing a shared export or adding a heavy dependency, build a tiny consumer that uses one function through the public API. Inspect what the production bundle includes or what the process loads at startup. Re-exporting the same code under a new name can still pull in the same data.
+
+For example, check that comparing two colours leaves the colour dictionary out, then check that looking up a name still works. If a regression would affect several apps, keep that pair of checks in the package.
+
 ## Core packages
 
 ### `packages/db`

@@ -191,9 +191,11 @@ export default defineConfig({
 });
 ```
 
-Keep isolation on for DOM, stateful or mock-heavy suites. Use `isolate: false` only after verifying that pure tests share no mutable state.
+Run calculation tests in Node with only the setup they use. Reserve the DOM, editor and browser for tests that exercise them. Keep isolation on for DOM, stateful or mock-heavy suites. Use `isolate: false` only after verifying that pure tests share no mutable state.
 
 Enable `fsModuleCache` on Vitest 5. It reuses transformed modules and still runs assertions. A Turbo cache hit skips execution. Leave test task caching off unless the checks are deterministic and all inputs are verified.
+
+When tuning test speed, repeat the same edit against the same tests before and after each change. Time the first useful failure and the passing rerun. Record cold and warm runs separately. Use the checks below to catch skipped work.
 
 ### Verify what runs
 

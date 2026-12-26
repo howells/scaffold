@@ -36,6 +36,12 @@ Try the simplest tool already present. Measure a query before adding a cache; te
 
 Enforce dependency direction with lint or build rules. Apps do not import apps; packages do not import apps; shared infrastructure is reached through a workspace package or versioned API. Keep domain logic in the domain layer, app clients thin, and orchestration focused on coordination.
 
+### Keep calculations independent
+
+A layout calculation takes dimensions and returns positions. The editor reads the selection and applies the result. That leaves the maths easy to test with a few numbers.
+
+Keep the same boundary in the built package. A caller comparing two colours should be able to import the calculation without loading a dictionary of colour names.
+
 ### One source of truth; derive the rest
 
 Give each enum, schema, config value, capability list, and version one canonical home. Generate copies with a script or build step.
@@ -81,6 +87,12 @@ A shared toolchain reduces relearning and makes fleet-wide changes cheap. The cu
 ### A small, consistent command surface at the root
 
 Expose `dev`, `build`, `lint`, `lint:fix`, `typecheck`, and `test` at the root. Put one-off operations in script files instead of crowding `package.json`. Keep Git hooks quick enough that nobody needs to bypass them.
+
+### Measure the edit you repeat
+
+Time a typical edit through the first useful failure and the passing rerun. Find out what loads before the first assertion. Remove unnecessary setup before adding a cache or more workers. Each task can start its own workers, and other projects share the machine.
+
+Count a speedup only if the intended tests still run and a broken assertion still fails the command people use.
 
 ### One typed env boundary
 

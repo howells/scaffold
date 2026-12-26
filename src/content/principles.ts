@@ -62,6 +62,12 @@ export const principleGroups: readonly PrincipleGroup[] = [
         title: "Boundaries are mechanical, not conventional",
       },
       {
+        body: "A layout calculation takes dimensions and returns positions. The editor reads the selection and applies the result. That leaves the maths easy to test with a few numbers.\n\nKeep the same boundary in the built package. A caller comparing two colours should be able to import the calculation without loading a dictionary of colour names.",
+        summary:
+          "Keep the cost of a calculation independent of the app around it.",
+        title: "Keep calculations independent",
+      },
+      {
         body: "Give each enum, schema, config value, capability list, and version one canonical home. Generate copies with a script or build step.\n\nShared data belongs in a versioned service for separate deployables or an owned package within one workspace. Consumers cross that boundary instead of copying the data or reaching into another component's internals.",
         summary: "Give each fact one canonical home and generate its copies.",
         title: "One source of truth; derive the rest",
@@ -111,6 +117,12 @@ export const principleGroups: readonly PrincipleGroup[] = [
         body: "Expose `dev`, `build`, `lint`, `lint:fix`, `typecheck`, and `test` at the root. Put one-off operations in script files instead of crowding `package.json`. Keep Git hooks quick enough that nobody needs to bypass them.",
         summary: "Use the same small set of root commands in every repo.",
         title: "A small, consistent command surface at the root",
+      },
+      {
+        body: "Time a typical edit through the first useful failure and the passing rerun. Find out what loads before the first assertion. Remove unnecessary setup before adding a cache or more workers. Each task can start its own workers, and other projects share the machine.\n\nCount a speedup only if the intended tests still run and a broken assertion still fails the command people use.",
+        summary:
+          "Shorten the wait for feedback while preserving failure detection.",
+        title: "Measure the edit you repeat",
       },
       {
         body: "Parse environment variables through one typed schema at a deliberate runtime boundary. Separate server secrets from client-safe values and keep deployment mode out of `.env`. Never write secrets to Git or logs.\n\nUse [`@howells/envy`](https://github.com/howells/envy) to catch missing or malformed values before deployment.",
