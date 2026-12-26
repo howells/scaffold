@@ -42,6 +42,7 @@ Use this for a new repo or before shipping an aligned existing repo. For a live 
 - `pnpm lint` succeeds (0 errors)
 - `pnpm typecheck` succeeds
 - `pnpm build` succeeds
+- For shared packages with heavy dependencies, [check one public import](./package-boundaries.md#check-one-public-import). Verify that optional data and services load only when needed.
 - [Verify what `pnpm test` runs](./config-snippets.md#verify-what-runs). The intended tests pass without accidental duplicates, failures reach the root and filtered packages keep their worker limits. Tiny content sites may intentionally omit `test`.
 - `.husky/pre-commit` formats staged files cleanly without mutating logic
 
