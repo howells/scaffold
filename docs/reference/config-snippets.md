@@ -177,12 +177,11 @@ In a monorepo, scope `installCommand` with `--filter web...`, build the app dire
 
 ## Vitest & Playwright concurrency defaults
 
-Vitest defaults to `os.availableParallelism()` forked Node processes per runner, and Playwright defaults to half of CPU cores locally. Across a Turbo fan-out or 4–6 concurrent agent sessions, uncapped runners thrash CPU and RAM.
+Each Turbo task can start its own workers. Cap both levels and keep any tighter limits.
 
-- **Monorepos with uniform Vitest suites:** prefer a single root `vitest.config.ts` with `projects: ["apps/*", "packages/*"]`, `fsModuleCache: true`, and `maxWorkers: 4` (and repeat it in each package config so `pnpm --filter <pkg> test` stays bounded).
-- **Monorepos using `turbo run test`:** keep `"test": "turbo run test --concurrency=2"` at the root and cap every package at `maxWorkers: 4` (in `vitest.config.ts` or `vitest run --maxWorkers=4`).
-- **Pure TypeScript packages (`isolate: false`):** for packages with no shared mutable module state, setting `isolate: false` gives a 5–10× speedup (most of `bun test`'s headline speed without leaving Vitest). Keep isolation on for DOM, stateful, or mock-heavy suites.
-- **Playwright:** set `workers: isCi ? 1 : 2` explicitly (never leave `workers` `undefined` locally).
+- Limit **Turbo** to two concurrent tasks (`turbo run test --concurrency=2`). Preserve existing targets, filters and shell steps.
+- Limit **Vitest** to four workers per run. Uniform suites can share a root `projects: ["apps/*", "packages/*"]` config. Make sure direct package runs load the same limits.
+- Limit **Playwright** to two workers locally and one in CI (`workers: isCi ? 1 : 2`).
 
 ```ts
 // vitest.config.ts (Vitest 5)
@@ -192,13 +191,23 @@ export default defineConfig({
   test: {
     environment: "node",
     fsModuleCache: true,
-    isolate: false, // omit for DOM or stateful suites
     maxWorkers: 4,
   },
 });
 ```
 
-Override upward via CLI flags (`--maxWorkers=6`, `--concurrency=4`) only when running solo.
+Keep isolation on for DOM, stateful or mock-heavy suites. Use `isolate: false` only after verifying that pure tests share no mutable state.
+
+Enable `fsModuleCache` on Vitest 5. It reuses transformed modules and still runs assertions. A Turbo cache hit skips execution. Leave test task caching off unless the checks are deterministic and all inputs are verified.
+
+### Verify what runs
+
+Use the existing commands in new and realigned projects. If `test` runs a single script, check its output and exit status directly.
+
+1. **Trace `pnpm test`.** Read the root script through the last shell step, including anything after Turbo. For Turbo, run `pnpm exec turbo run test --dry=json` with the script's targets and filters. Inspect `tasks[].command`. Separate empty tasks and prerequisites from tests and follow forwarding scripts to spot double runs.
+2. **Match files to owners.** Compare tracked tests (`git ls-files '*.test.*' '*.spec.*'`, adjusted for local naming) with each runner's list. Use `pnpm exec vitest list --filesOnly --json` or `pnpm exec playwright test --list` with the same working directory, config and filters. Compare repo-relative paths by project, keeping intentional browser runs distinct. Reject unexpected empty runs, missing files and unexplained duplicates. Name the command for each separate browser, integration, generated or live suite and say whether it ran. Narrow discovery (such as `--dir src`) only if the before and after paths match.
+3. **Check filtered runs.** Verify the limits above in `pnpm --filter <pkg> test` after script flags and environment overrides. A temporary Vitest reporter can read `maxWorkers` and `fsModuleCache` from `ctx.config` in `onInit(ctx)`. Check Playwright's `config.workers` with `--list --reporter=json` locally and in CI.
+4. **Verify execution.** Match the root output to the plan. When safe, break a local assertion, bypass task caches and confirm `pnpm test` exits nonzero for that failure. Restore the assertion and rerun cleanly. Keep probes away from live services and production data.
 
 ## Root `oxlint.config.ts`
 
