@@ -23,6 +23,21 @@ Treat these as canonical shared packages:
 - `@howells/hairline` — engraved-style React chart library
 - `@patternmode/*` — Patternmode UI patterns (`stacksheet`, `aperto`, `datagrid`, `filters`, `scrollframe`, `deck`, `swatch`, `verge`, `tags`, `status`, `thumbnail`, `system`, etc.)
 
+## Public alternatives
+
+A project outside the Howells repos can use these instead:
+
+| House package | Use |
+| --- | --- |
+| `@howells/lint` | `ultracite` (`npx ultracite@latest init`) |
+| `@howells/typescript-config` | `@tsconfig/strictest` |
+| `@howells/envy` | `@t3-oss/env-core` or `@t3-oss/env-nextjs` |
+| `@howells/neon` | `@neondatabase/serverless` with `drizzle-orm` |
+| `@howells/fieldwork` | A provider's own SDK, such as Exa or Firecrawl |
+| `@howells/motif-sdk` | `@fal-ai/client` |
+| `@howells/stow-*` | `@vercel/blob`, or the S3 client against Cloudflare R2 |
+| `@howells/hairline` | `recharts` |
+
 ## Retired / do not adopt for new work
 
 - `@howells/ai` — replaced by a repo-local `models.ts` (see [ADR 0003](../adr/0003-model-choice-is-repo-local.md))

@@ -12,7 +12,7 @@ These are the current default decisions for new TypeScript product work and shar
 - **Package manager:** `pnpm`
 - **Task runner:** Turborepo
 - **Language:** TypeScript
-- **Lint and format:** `@howells/lint` (Oxlint / Oxfmt)
+- **Lint and format:** `@howells/lint` (Oxlint / Oxfmt), or Ultracite directly outside Howells repos
 - **TypeScript config:** `@howells/typescript-config`
 - **Env parsing:** `@howells/envy`
 - **Git hooks:** `husky` with `lint-staged` (format-only on commit)
