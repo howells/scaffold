@@ -24,7 +24,6 @@ Treat these as canonical shared packages:
 - `@howells/husky` — replaced by plain `husky` + `lint-staged`
 - `@howells/mastra` (and `@howells/neon/mastra`) — retiring; keep Mastra wiring directly in repo-local `packages/mastra`
 - `@howells/envelope` — unmaintained
-- `@howells/srcfull` — dormant; use `@howells/fieldwork` instead
 
 ## Keep repo-local
 

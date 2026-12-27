@@ -163,7 +163,7 @@ JSON
 
 ## Release cadence & announcements
 
-Release rarely: a change does not bump a package version; one release carries everything since the last, cut only when Daniel asks or a consumer needs it now. Never cut a new major version without explicit sign-off. Announce breaking or scale-sensitive releases ahead of the tarball.
+Release rarely: a change does not bump a package version; one release carries everything since the last, cut only when the owner asks or a consumer needs it now. Never cut a new major version without explicit sign-off. Announce breaking or scale-sensitive releases ahead of the tarball.
 
 ## Traps this rollout actually hit
 

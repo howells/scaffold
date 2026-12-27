@@ -114,7 +114,7 @@ export const settings = {
 } as const;
 ```
 
-Name only the jobs the repo actually runs (`agent`, `embed`, `extract`, `judge`, `reason`, `triage`, `vision`, `write`). Record the date and why a pick won in the module's JSDoc (example-app holds the benchmark comparisons). OpenRouter is the single route; direct `@ai-sdk/*` providers are the escape hatch only when OpenRouter lacks a capability.
+Name only the jobs the repo actually runs (`agent`, `embed`, `extract`, `judge`, `reason`, `triage`, `vision`, `write`). Record the date and why a pick won in the module's JSDoc, with the benchmark behind it. OpenRouter is the single route; direct `@ai-sdk/*` providers are the escape hatch only when OpenRouter lacks a capability.
 
 ### Agent and MCP surfaces
 

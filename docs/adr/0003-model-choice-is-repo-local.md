@@ -29,4 +29,4 @@ A repo-local table also lets a repo record its own evidence next to its own pick
 - Repos migrate as they are next touched; no fleet-wide migration is required to adopt the baseline.
 - `@howells/ai` is deprecated. Its 0.x client, not the lookup, is what the remaining consumers still use, so those repos are separate modernisation work.
 - A pick is duplicated per repo. Changing the house default means editing each repo that chose it, which is the deliberate cost.
-- example-app holds the comparisons behind a pick, and the module's JSDoc records the date and the reason a pick won.
+- The module's JSDoc records the date, the comparison behind a pick and the reason it won.

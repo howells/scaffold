@@ -70,7 +70,7 @@ For browse/filter/detail apps where instant transitions matter:
 
 ## Storybook
 
-Storybook is for complex shared UI packages that genuinely need isolated review (`shared-ui`, `example-app`). Most repos do not need it; Patternmode's own catalogue site is its visual contract.
+Storybook is for complex shared UI packages that genuinely need isolated review. Most repos do not need it; Patternmode's own catalogue site is its visual contract.
 
 ## Migrate an existing project
 

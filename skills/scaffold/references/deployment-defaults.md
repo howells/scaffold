@@ -54,7 +54,7 @@ Use `@howells/envy` before deploys that depend on runtime configuration:
 
 ## Optional build identity for serious production apps
 
-For production apps where confirming the deployed revision matters (such as `example-app` or `example-app`), stamp `VERCEL_GIT_COMMIT_SHA` during the Vercel build and expose a non-secret `/api/version` route. Treat this as an opt-in for critical products, not a blanket gate for small sites.
+For production apps where confirming the deployed revision matters, stamp `VERCEL_GIT_COMMIT_SHA` during the Vercel build and expose a non-secret `/api/version` route. Treat this as an opt-in for critical products, not a blanket gate for small sites.
 
 ## Defaults summary
 

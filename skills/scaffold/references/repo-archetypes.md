@@ -88,7 +88,7 @@ Default stack: `tsx`, `zod`, `ai`, `@openrouter/ai-sdk-provider`, repo-local `mo
 
 ## 7. Native Apple client
 
-Use for SwiftUI iPhone, iPad, or macOS apps paired with a versioned service or local store (e.g. `example-app`, `example-app`).
+Use for SwiftUI iPhone, iPad, or macOS apps paired with a versioned service or local store.
 
 - keep the SwiftUI client thin over a versioned service or domain contract
 - generate Xcode projects with XcodeGen when used; never hand-edit generated project files

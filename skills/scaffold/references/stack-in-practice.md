@@ -22,7 +22,7 @@ This snapshot records the services, packages, and skills used across active repo
 
 ## Models and media
 
-Do not duplicate model rosters here. Language and embedding picks live in each repo's `models.ts` (backed by example-app benchmarks); bounded classifications and gates use OpenRouter Decisions; media generation lives in `howells/motif`. New AI work starts on AI SDK 7; existing AI SDK 6 products migrate deliberately.
+Do not duplicate model rosters here. Language and embedding picks live in each repo's `models.ts` (backed by benchmarks); bounded classifications and gates use OpenRouter Decisions; media generation lives in `howells/motif`. New AI work starts on AI SDK 7; existing AI SDK 6 products migrate deliberately.
 
 ## Packages
 
