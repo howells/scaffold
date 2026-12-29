@@ -17,7 +17,7 @@ The coding assistant owns the normal development loop. Use a skill when its meth
 | Need | Skills | Route |
 | --- | --- | --- |
 | Establish language and decisions | `domain-modeling`, `grilling` | Define domain terminology, invariants, ADRs, or stress-test an unresolved plan before building. |
-| Research primary sources | `research`, `fieldwork` | Answer questions from primary sources/codebases (`research`) or run live-web search, crawl, extraction, and PDF parsing (`fieldwork`). |
+| Research a question | `research`, `fieldwork` | Answer from primary sources or test a proposed change (`research`). Use `fieldwork` for web search, crawling, extraction and PDF parsing. |
 | Design module seams | `codebase-design` | Use deep-module vocabulary for interface and architecture work. |
 | Test-first implementation | `tdd` | Red-green-refactor for a seam or bug fix. |
 | Diagnose failures | `diagnosing-bugs` | Evidence-driven loop for hard bugs and performance regressions. |

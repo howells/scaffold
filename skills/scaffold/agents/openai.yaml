@@ -1,4 +1,4 @@
 interface:
   display_name: "Scaffold"
-  short_description: "Start Howells projects from the house baseline"
-  default_prompt: "Use $scaffold to start a new Howells project or audit an existing repo against the house baseline."
+  short_description: "Set up a Howells project or clarify its product goals"
+  default_prompt: "Use $scaffold to start a project, clarify product principles and goals, or audit the repo against the house baseline as requested."

@@ -1,6 +1,6 @@
 ---
 name: scaffold
-description: Start a new Howells project from the house baseline, answer a question about a house default, or audit/standardize an existing repo when explicitly asked.
+description: Start a Howells project, answer questions about house defaults, or help define product principles and goals. Audit or align an existing repo only when asked.
 ---
 
 # Scaffold
@@ -51,6 +51,8 @@ Apply the house defaults when starting a new project, unless a deliberate except
 - `references/launch-checklist.md` — pre-release and standardization audit checklist
 
 ## Mode routing
+
+When asked to establish or update product principles or goals, follow **Product direction** in `references/agent-workflow.md`. For that request alone, skip project setup, audit and their reporting steps.
 
 1. **Targeted lookup** (question about a single default, snippet, or package choice): load only the matching reference, answer directly, and stop.
 2. **Create mode** (starting a new project): follow **Create Mode** below.

@@ -84,6 +84,17 @@ Agent-driven review prioritizes regressions, behavioural changes, structural sim
 - temporary plans are deleted or folded into a durable home once work closes
 - docs describe the current system, not historical migration stories
 
+## Product direction
+
+When asked, start with the user's decisions, project docs and existing checks. Code shows what happens today. Label any inference about why. Propose a short draft in chat and ask only about unresolved choices. Record only what the user has endorsed.
+
+Update the existing source in place. If a recurring decision has no home, use whichever root file helps. Both are optional.
+
+- `PRINCIPLES.md` records a lasting trade-off, why it matters and a tempting choice it rules out.
+- `GOALS.md` names the outcome for the product or subsystem, how to check it and what mustn't get worse. Include a target only if agreed. A human judgement can be the check.
+
+Link to decisions and evaluations instead of copying them. Keep house engineering defaults out of product principles.
+
 ## Checkout ownership
 
 Work in the project's existing checkout and follow [Checkout Coordination](./worktree-coordination.md). Use a worktree only when concurrent work would edit the same files, and remove the worktree and its branch once merged.
