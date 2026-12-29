@@ -15,13 +15,17 @@ Use this reference for agent-facing behaviour, bounded decision gates, tools, wo
 
 Do not add an agent framework for a single prompt, a deterministic pipeline, or a bounded judgment:
 
-1. **Bounded judgment (classification, routing, triage/dismissal gates, grounding checks, moderation, bounded extraction, image `Box` location):** use the **OpenRouter Decisions API** (invoke the `openrouter-decisions` skill). It returns calibrated probabilities instead of generated text, lets you gate thresholds in ordinary code, and beats prompt-and-parse LLM calls on latency, cost, and reliability.
+1. **Bounded judgment (classification, routing, triage/dismissal gates, grounding checks, moderation, bounded extraction, image `Box` location):** use the **OpenRouter Decisions API** (invoke the `openrouter-decisions` skill). Test the scores on representative positives, negatives and borderline cases. Set thresholds in code according to the cost of each kind of mistake. Record which cases remain untested.
 2. **Simple model completion or structured generation:** use `ai`, `@openrouter/ai-sdk-provider`, `zod`, and a model from the repo's `models.ts`.
-3. **Web search, crawl, structured extraction, or document parsing:** use **`@howells/fieldwork`** (SDK or MCP) before wiring provider SDKs directly.
+3. **Web search, crawl, structured extraction, or document parsing:** use **`@howells/fieldwork-sdk`** in code or the Fieldwork MCP server in an agent session before wiring provider SDKs directly.
 4. **Image generation, editing, upscaling, or media utilities:** use **`howells/motif`** (`@howells/motif-sdk` / `@howells/motif-cli`).
 5. **Multi-step tool-using agents, durable workflows, memory, or Studio inspection:** add **Mastra** in `packages/mastra`.
 
 Fix known workflow steps in ordinary code; put an agent only where the next step genuinely depends on an unpredictable result. Start with one agent and focused tools before introducing workflows or multi-agent delegation.
+
+Before choosing or changing a model, find the relevant [Formguide ranking](https://formguide.dev/llms.txt). Check `refreshedAt`, compare quality with cost or latency and confirm the provider serves the model. Record the evidence alongside the repo’s model choice. Flag an unavailable ranking.
+
+For factual decisions, check that the evidence applies to the exact item and claim before accepting the result. A document for a related variant cannot establish a missing specification. Return an explicit unknown when support is missing and test a plausible wrong match.
 
 ## Mastra rules
 
@@ -77,7 +81,7 @@ Tools should be intent-shaped, not generic transport wrappers:
 - use `createTool` with `verb_noun` ids (`analyze_source`, `compile_prompt`), purpose-led descriptions, Zod input/output schemas, deterministic errors, and compact outputs
 - avoid broad `httpRequest` / `runSql` tools unless the product explicitly requires and sandboxes them
 - keep shared schemas in `schemas/` or domain packages so app code can import the contract
-- use `@howells/fieldwork` for web retrieval/parsing and `@howells/motif-sdk` / `@howells/motif-cli` for image generation (keep durable storage separate via R2 / Stow)
+- use `@howells/fieldwork-sdk` for web retrieval/parsing and `@howells/motif-sdk` / `@howells/motif-cli` for image generation (keep durable storage separate via R2 / Stow)
 
 ## Workflows
 

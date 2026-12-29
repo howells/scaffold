@@ -88,7 +88,7 @@ For apps with AI features:
 
 - `ai` and `@openrouter/ai-sdk-provider` for direct AI SDK calls
 - **OpenRouter Decisions API** (`openrouter-decisions` skill) for bounded judgments — classification, routing, triage/dismissal gates, moderation, grounding checks, bounded extraction, and image `Box` location — returning probabilities instead of prompt-and-parse LLM text
-- **`@howells/fieldwork`** for web search, crawling, structured extraction, and document parsing
+- **`@howells/fieldwork-sdk`** for web search, crawling, structured extraction, and document parsing
 - `howells/motif` for image generation, editing, and media utilities
 - `zod` for structured input/output and tool contracts
 

@@ -15,7 +15,7 @@ Pick the archetype first from [Repo Archetypes](./reference/repo-archetypes.md) 
 
 - **UI project:** start from Patternmode ([UI Projects](./reference/ui-projects.md)) on Next.js App Router, Tailwind CSS v4, and Base UI (`@base-ui/react`); add Storybook only for complex shared UI.
 - **Full-stack product app:** Drizzle + Neon via `@howells/neon` ([Neon](./reference/neon.md)), WorkOS auth, React Query for client server-state, `@howells/envy` in `packages/env`, and the narrowest typed API seam (`tRPC` opt-in for same-workspace TS clients; OpenAPI/oRPC for external consumers).
-- **AI or agent-capable repo:** repo-local `models.ts` over OpenRouter (including embeddings), OpenRouter Decisions API for bounded judgments, `@howells/fieldwork` for web search/crawl/parse, `howells/motif` for fal.ai image/media generation, `packages/mastra` (plus `toolpick` above ~10–15 tools) when multi-step orchestration is needed, and `packages/mcp` only for a standalone read-only MCP server ([Agentic Development](./reference/agentic-development.md)).
+- **AI or agent-capable repo:** repo-local `models.ts` over OpenRouter (including embeddings), OpenRouter Decisions API for bounded judgments, `@howells/fieldwork-sdk` for web search/crawl/parse, `howells/motif` for fal.ai image/media generation, `packages/mastra` (plus `toolpick` above ~10–15 tools) when multi-step orchestration is needed, and `packages/mcp` only for a standalone read-only MCP server ([Agentic Development](./reference/agentic-development.md)).
 
 ## 3. Create the baseline files first
 

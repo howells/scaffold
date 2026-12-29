@@ -41,6 +41,8 @@ When a system becomes worker-heavy, cron-heavy, or multi-service, move long-runn
 
 For serious image, vector, or media storage and delivery, use the house media storage platform (Cloudflare R2 / Stow) with `@howells/stow-server` or `@howells/stow-next` behind a repo-local storage boundary. Install only the native client or peer dependencies the adapter needs, and keep credentials in `@howells/envy`.
 
+Use Stow sharing links only for files intended to be public. Keep private originals and previews in access-controlled storage. Check access before serving a cached rendition, just as for the original.
+
 ## GitHub Actions
 
 **GitHub Actions exists in these repos to publish to npm, and nothing else.** See [npm Publishing](./npm-publishing.md).
@@ -60,6 +62,10 @@ Use `@howells/envy` before deploys that depend on runtime configuration:
 ## Optional build identity for serious production apps
 
 For production apps where confirming the deployed revision matters, stamp `VERCEL_GIT_COMMIT_SHA` during the Vercel build and expose a non-secret `/api/version` route. Treat this as an opt-in for critical products, not a blanket gate for small sites.
+
+## Private source maps
+
+For apps already using Sentry, keep the upload token in the build environment. When uploading source maps, remove them from public assets before deployment. Check that a live browser chunk’s debug ID matches its uploaded map and that the public URL does not serve the map.
 
 ## Defaults summary
 

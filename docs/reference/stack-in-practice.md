@@ -15,7 +15,7 @@ This snapshot records the services, packages, and skills used across active repo
 | **Database** | Neon (Postgres) + Drizzle ORM + `@howells/neon` | Upstash Redis for caching/rate-limits |
 | **LLM & embeddings** | OpenRouter, with jobs & settings in repo-local `models.ts` | Direct `@ai-sdk/*` only for capabilities OpenRouter lacks |
 | **Bounded judgments** | OpenRouter Decisions API (`openrouter-decisions`) | — |
-| **Search / crawl / parse** | `@howells/fieldwork` (unified API over Exa, Firecrawl, Tavily, Parallel, Kernel, parsers) | Direct provider SDKs in older repos |
+| **Search / crawl / parse** | `@howells/fieldwork-sdk` (unified API over Exa, Firecrawl, Tavily, Parallel, Kernel, parsers) | Direct provider SDKs in older repos |
 | **Agent browsing** | Kernel (via Fieldwork) | `browse` MCP skill for local real-browser sessions |
 | **Media / voice** | fal.ai behind `@howells/motif-sdk` / `@howells/motif-cli` | ElevenLabs and local `tilde` for voice |
 | **Object storage** | Cloudflare R2 / Stow (`@howells/stow-*`) | Vercel Blob occasionally |
@@ -35,7 +35,7 @@ Authoritative pinned versions live in [Stack Decisions](./stack-decisions.md) an
 
 - **Tooling spine:** `typescript` 7, `@howells/lint` v4+, `@howells/typescript-config`, `turbo`, `husky`, `lint-staged`, `vitest` 5, `tsx`, `@howells/envy`.
 - **UI repos:** `next` 16, `react` 19, `tailwindcss` 4, `zod`, `lucide-react`, `motion` + `@howells/motion`, `cn`, `class-variance-authority`, `@base-ui/react`, `@tanstack/react-query`, `nuqs`, `next-themes`, `sonner`, `cmdk`, `@howells/hairline`, and `@patternmode/*` (`stacksheet`, `aperto`, `datagrid`, `filters`, `scrollframe`, `swatch`, etc.).
-- **Data & AI:** `drizzle-orm`, `drizzle-kit`, `@howells/neon`, `ai`, `@openrouter/ai-sdk-provider`, `@howells/fieldwork`, `@mastra/*`, `toolpick` (for >10–15 tool agents), `@modelcontextprotocol/sdk`.
+- **Data & AI:** `drizzle-orm`, `drizzle-kit`, `@howells/neon`, `ai`, `@openrouter/ai-sdk-provider`, `@howells/fieldwork-sdk`, `@mastra/*`, `toolpick` (for >10–15 tool agents), `@modelcontextprotocol/sdk`.
 - **Testing:** `vitest`, `@playwright/test`, `@testing-library/*`. Follow the [worker limits and isolation guidance](./config-snippets.md#vitest--playwright-concurrency-defaults).
 
 `tRPC` is an intentional opt-in for same-workspace typed TS APIs; most single-app repos favour server composition, server actions, or plain typed fetch.

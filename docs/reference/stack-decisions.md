@@ -191,7 +191,7 @@ AI-capable repos use this starting shape (full details in [Architecture Defaults
 
 - **Model access:** OpenRouter is the single route, including embeddings. Each repo keeps one `models.ts` naming the model and measured settings for each job; callers never write raw model strings. Direct `@ai-sdk/*` providers are the escape hatch only for capabilities OpenRouter lacks.
 - **Bounded judgments:** OpenRouter Decisions API (`openrouter-decisions` skill) for classification, routing, triage/dismissal gates, grounding checks, moderation, and image `Box` location instead of prompt-and-parse LLM calls.
-- **Web search, crawl, extraction, and document parsing:** `@howells/fieldwork` (Fieldwork SDK / MCP) instead of wiring Exa, Firecrawl, Tavily, or parsers separately.
+- **Web search, crawl, extraction, and document parsing:** `@howells/fieldwork-sdk` in code or Fieldwork MCP in agent sessions instead of wiring Exa, Firecrawl, Tavily, or parsers separately.
 - **Image generation and media utilities:** `@howells/motif-sdk` and `@howells/motif-cli` in front of fal.ai.
 - **Agent orchestration:** `ai` + `@openrouter/ai-sdk-provider` + `zod` for simple calls; `@mastra/core` + `mastra` in `packages/mastra` for multi-step agents, tools, workflows, memory, or observability; `toolpick` when an agent crosses ~10–15+ tools; `packages/mcp` only for a standalone read-only MCP server without Mastra.
 

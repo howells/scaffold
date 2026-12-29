@@ -16,7 +16,7 @@ Treat these as canonical shared packages:
 - `@howells/envy` — typed env parsing, lint helpers, and provider env preflight checks
 - `@howells/neon` — hardened Neon HTTP/pool Drizzle clients, `drizzle-kit` direct-URL guard, and lint rule against WebSocket pools
 - `@howells/boundaries` — mechanical workspace dependency-direction checks
-- `@howells/fieldwork` — unified web search, crawl, extraction, and document parsing API/SDK/MCP
+- `@howells/fieldwork-sdk` — web search, crawling, extraction and document parsing in code. The MCP server ships as `@howells/fieldwork-mcp`.
 - `@howells/motif-sdk` & `@howells/motif-cli` — fal.ai image generation, editing, media utilities, cost estimates, and agent-facing CLI
 - `@howells/stow-server` & `@howells/stow-next` — typed Cloudflare R2 / Stow media storage integration
 - `@howells/motion` — shared durations, easings, springs, and presets
@@ -33,7 +33,7 @@ A project outside the Howells repos can use these instead:
 | `@howells/typescript-config` | `@tsconfig/strictest` |
 | `@howells/envy` | `@t3-oss/env-core` or `@t3-oss/env-nextjs` |
 | `@howells/neon` | `@neondatabase/serverless` with `drizzle-orm` |
-| `@howells/fieldwork` | A provider's own SDK, such as Exa or Firecrawl |
+| `@howells/fieldwork-sdk` | A provider's own SDK, such as Exa or Firecrawl |
 | `@howells/motif-sdk` | `@fal-ai/client` |
 | `@howells/stow-*` | `@vercel/blob`, or the S3 client against Cloudflare R2 |
 | `@howells/hairline` | `recharts` |
@@ -62,5 +62,5 @@ When aligning an existing repo, apply shared packages in this order:
 1. `@howells/lint` and `@howells/typescript-config`
 2. `@howells/envy` for `packages/env` and `@howells/neon` for `packages/db`
 3. Repo-local `models.ts` over OpenRouter (plus OpenRouter Decisions for bounded judgments)
-4. `@howells/fieldwork` for web search/crawl/extract/parse and `howells/motif` for image/media generation
+4. `@howells/fieldwork-sdk` for web search/crawl/extract/parse and `howells/motif` for image/media generation
 5. Patternmode theme, `@howells/motion`, and matching `@patternmode/*` packages instead of local copies

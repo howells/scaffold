@@ -42,7 +42,7 @@ For AI-capable repos, keep the agent surface explicit:
 
 - keep model IDs (including embeddings) in one repo-local `models.ts` over OpenRouter
 - use the OpenRouter Decisions API (`openrouter-decisions` skill) for bounded classification, routing, moderation, and gating judgments
-- use `@howells/fieldwork` for web search, crawling, extraction, and document parsing
+- use the `fieldwork` skill and Fieldwork MCP for web research in agent sessions, and `@howells/fieldwork-sdk` for application code and batches
 - use `@howells/motif-sdk` / `@howells/motif-cli` for fal.ai image generation and media utilities
 - use Mastra in `packages/mastra` only when the repo needs multi-step agents, workflows, memory, or observability; use `toolpick` inside a Mastra `inputProcessor` once an agent exceeds ~10–15 tools
 - use `packages/mcp` only for a standalone read-only MCP server without Mastra

@@ -63,7 +63,7 @@ packages/
 
 Use for OSS packages, reusable libraries, or packages with a small docs/demo site.
 
-Default stack: package at repo root (or minimal monorepo), `tsup` or `tsc` emit as needed, Node 24 for development/release (`engines.node: ">=22"` if no Node 24 APIs are required), OIDC publishing via `.github/workflows/release.yml` (see [npm Publishing](./npm-publishing.md)). Examples: `@patternmode/stacksheet`, `@howells/envy`, `@howells/lint`, `@howells/neon`, `@howells/fieldwork`, `@howells/hairline`.
+Default stack: package at repo root (or minimal monorepo), `tsup` or `tsc` emit as needed, Node 24 for development/release (`engines.node: ">=22"` if no Node 24 APIs are required), OIDC publishing via `.github/workflows/release.yml` (see [npm Publishing](./npm-publishing.md)). Examples: `@patternmode/stacksheet`, `@howells/envy`, `@howells/lint`, `@howells/neon`, `@howells/fieldwork-sdk`, `@howells/hairline`.
 
 Stay lean — do not force app monorepo machinery into a library repo.
 
@@ -89,7 +89,7 @@ services/
 
 Use for ingestion pipelines, model orchestration, generation workflows, and classification/embedding jobs.
 
-Default stack: `tsx`, `zod`, `ai`, `@openrouter/ai-sdk-provider`, repo-local `models.ts`, OpenRouter Decisions API for bounded judgments, `@howells/fieldwork` for web search/crawl/extract/parse, `@howells/motif-sdk` / `@howells/motif-cli` for media generation, Mastra (`packages/mastra`) when durable workflow state/agents/memory are needed, `@howells/neon` + Drizzle for persistence, and `@howells/stow-*` for durable media storage.
+Default stack: `tsx`, `zod`, `ai`, `@openrouter/ai-sdk-provider`, repo-local `models.ts`, OpenRouter Decisions API for bounded judgments, `@howells/fieldwork-sdk` for web search/crawl/extract/parse, `@howells/motif-sdk` / `@howells/motif-cli` for media generation, Mastra (`packages/mastra`) when durable workflow state/agents/memory are needed, `@howells/neon` + Drizzle for persistence, and `@howells/stow-*` for durable media storage.
 
 ## 7. Native Apple client
 
