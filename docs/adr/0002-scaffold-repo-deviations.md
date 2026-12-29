@@ -17,7 +17,7 @@ The full monorepo baseline would add unused configuration. This repo has one pac
 ## Deviations
 
 - **No `turbo` / `turbo.json`.** Turbo orchestrates work across workspace packages. This repo has a single package, so there is nothing to orchestrate.
-- **No `vitest`.** The documentation-integrity script (`scripts/check-docs-integrity.ts`), generation `--check` guards (`generate:principles`, `sync:skill`), and `next build` are the test surface.
+- **No `vitest`.** The documentation-integrity script (`scripts/check-docs-integrity.ts`), `pnpm generate:principles --check`, and `next build` are the test surface.
 - **No `@howells/envy` / `packages/env`.** The site reads only Vercel's built-in `VERCEL_ENV`, `VERCEL_PROJECT_PRODUCTION_URL`, and `VERCEL_URL` inside one file (`src/lib/site-url.ts`).
 - **`pnpm-workspace.yaml` with empty `packages`.** Kept to hold pnpm 11 settings (`allowBuilds`, `minimumReleaseAge`, `overrides`) while declaring no workspace packages.
 - **Scoped lint targets in `package.json`.** `lint` passes explicit targets (`src scripts next.config.mjs source.config.ts`) alongside `oxlint.config.ts` so generated `.source/` and `.next/` output are skipped cleanly.

@@ -26,6 +26,7 @@ export const generateMetadata = async ({
   return {
     alternates: {
       canonical: page.url,
+      types: { "text/markdown": `/llms.mdx${page.url}` },
     },
     description: page.data.description,
     openGraph: {

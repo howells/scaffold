@@ -103,8 +103,13 @@ Use for SwiftUI iPhone, iPad, or macOS apps paired with a versioned service or l
 
 Do not force Node scripts or a web package graph onto a native repo.
 
+## 8. Single-purpose tool
+
+For a private CLI or script, start with one package. Verify the command on a real input. Skip publishing setup unless the package will be distributed through a registry.
+
 ## Choose an archetype
 
+- private CLI or script → single-purpose tool
 - product app → full-stack product app
 - shared components → UI system repo
 - docs-first surface → docs or content site

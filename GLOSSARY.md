@@ -10,6 +10,6 @@ Scaffold is a docs-first baseline and reusable agent guidance for starting or st
 
 **Agent Skill**: Reusable agent-facing guidance that helps a supported coding assistant apply the Scaffold Baseline to a new or existing project. _Avoid_: Codex skill, prompt
 
-**Agent Skill Distribution**: The packaged form of the Project Docs for coding assistants such as Codex, Claude Code, and Cursor. _Avoid_: Canonical skill source, prompt
+**Agent Skill Distribution**: The installable workflow that points to the current Project Docs for coding assistants such as Codex, Claude Code, and Cursor. _Avoid_: Canonical skill source, prompt
 
 **Skill Wrapper**: A platform-specific packaging layer that exposes the Agent Skill Distribution to a supported coding assistant without changing the underlying Project Docs. _Avoid_: Separate skill, fork

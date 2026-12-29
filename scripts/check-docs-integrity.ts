@@ -1,6 +1,8 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
+import { docPathToSlug } from "../src/lib/doc-slug.ts";
+
 const root = path.resolve(import.meta.dirname, "..");
 const docsRoot = path.join(root, "docs");
 
@@ -86,27 +88,6 @@ for (const file of markdownFiles) {
   }
 }
 
-const skillReferencesDir = path.join(root, "skills", "scaffold", "references");
-
-if (existsSync(skillReferencesDir)) {
-  for (const file of filesBelow(skillReferencesDir, ".md")) {
-    const body = readFileSync(file, "utf-8");
-
-    for (const match of body.matchAll(MARKDOWN_LINK)) {
-      const target = match.groups?.target;
-
-      if (
-        target !== undefined &&
-        !markdownTargetExists(file, target, skillReferencesDir)
-      ) {
-        failures.push(
-          `${path.relative(root, file)}: broken or out-of-bundle link target ${target}`
-        );
-      }
-    }
-  }
-}
-
 for (const metaPath of filesBelow(docsRoot, "meta.json")) {
   for (const page of readMetaPages(metaPath)) {
     const directory = path.dirname(metaPath);
@@ -147,11 +128,25 @@ const homePage = readFileSync(
   "utf-8"
 );
 
-for (const rootDoc of ["getting-started", "principles"]) {
-  if (!skillMd.includes(`references/${rootDoc}.md`)) {
-    failures.push(
-      `skills/scaffold/SKILL.md: missing entry for references/${rootDoc}.md`
-    );
+const site = "https://scaffold.danielhowells.com";
+const indexUrl = `${site}/llms.txt`;
+const routes = new Set([indexUrl]);
+
+for (const file of markdownFiles) {
+  const slug = docPathToSlug(path.relative(docsRoot, file)).join("/");
+  routes.add(`${site}/docs/${slug}`);
+  routes.add(`${site}/llms.mdx/docs/${slug}`);
+}
+
+if (!skillMd.includes(indexUrl)) {
+  failures.push("skills/scaffold/SKILL.md: missing Markdown index");
+}
+
+for (const match of skillMd.matchAll(MARKDOWN_LINK)) {
+  const target = match.groups?.target?.split("#")[0];
+
+  if (target !== undefined && target.startsWith(site) && !routes.has(target)) {
+    failures.push(`skills/scaffold/SKILL.md: unknown route ${target}`);
   }
 }
 
@@ -162,12 +157,6 @@ for (const slug of referenceSlugs) {
 
   if (!docsReadme.includes(`./reference/${slug}.md`)) {
     failures.push(`docs/README.md: missing link to ./reference/${slug}.md`);
-  }
-
-  if (!skillMd.includes(`references/${slug}.md`)) {
-    failures.push(
-      `skills/scaffold/SKILL.md: missing entry for references/${slug}.md`
-    );
   }
 
   if (!homePage.includes(`/docs/reference/${slug}`)) {

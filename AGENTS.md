@@ -2,13 +2,12 @@
 
 The house baseline for starting or standardising a project: repo shape, stack, package boundaries, deployment and launch checks. It is a standard, not a template.
 
-`docs/` is the source of truth. `skills/scaffold` is a distribution surface generated from it. Start at `docs/README.md` and open only the page the task needs. Deviations live in `docs/adr/`.
+`docs/` is the source of truth. `skills/scaffold` routes agents to the published docs. Keep policy out of the skill. Start at `docs/README.md` and open only the page the task needs. Deviations live in `docs/adr/`.
 
 ## Generated, never hand-edited
 
 - `docs/principles.md` comes from `src/content/principles.ts` via `pnpm generate:principles`.
-- `skills/scaffold/references/` comes from `docs/` via `pnpm sync:skill`. Edit the docs, then sync.
-- `pnpm test` runs both with `--check`, so a docs edit without a regenerate fails.
+- `pnpm test` checks the generated principles, navigation and links.
 
 ## Editing
 

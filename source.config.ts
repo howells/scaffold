@@ -34,7 +34,14 @@ export const docs = defineDocs({
   docs: {
     files: markdownFiles,
     postprocess: {
-      includeProcessedMarkdown: true,
+      includeProcessedMarkdown: {
+        headingIds: false,
+        // Avoid broken emphasis escapes around inline code in agent output.
+        stringify: (node, _parent, state, info) =>
+          node.type === "strong" && node.children[0]?.type === "inlineCode"
+            ? state.containerPhrasing(node, info)
+            : undefined,
+      },
     },
   },
   meta: {

@@ -225,8 +225,8 @@ const DocsPanel = () => (
 const AgentsPanel = () => (
   <div>
     <p className="text-fd-muted-foreground max-w-[62ch] text-sm leading-relaxed">
-      The docs double as an installable Agent Skill and machine-readable
-      surfaces. Install the skill:
+      The Scaffold skill reads the current docs to start a project or check an
+      existing one. The Markdown index links directly to each page.
     </p>
     <pre className="bg-foreground text-background dark:border-border/55 dark:bg-muted dark:text-fd-foreground mt-4 overflow-x-auto rounded-lg px-4 py-3 font-mono text-sm dark:border">
       <code className="tabular-nums">

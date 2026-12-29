@@ -12,8 +12,7 @@
     "lint:fix": "pnpm generate:source && howells-fix src scripts next.config.mjs source.config.ts",
     "prepare": "husky",
     "start": "next start",
-    "sync:skill": "node scripts/sync-skill.ts",
-    "test": "node scripts/check-docs-integrity.ts && pnpm generate:principles --check && pnpm sync:skill --check",
+    "test": "node scripts/check-docs-integrity.ts && pnpm generate:principles --check",
     "typecheck": "pnpm generate:source && tsc --noEmit"
   },
   "dependencies": {

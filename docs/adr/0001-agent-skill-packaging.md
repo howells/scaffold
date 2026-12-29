@@ -1,22 +1,14 @@
 ---
 title: "Agent skill packaging"
-description: "Why Scaffold has one canonical documentation tree and thin platform wrappers."
+description: "How the installed skill finds current guidance without shipping a snapshot."
 ---
 
 # Agent skill packaging
 
-Project Docs are canonical. One generated Agent Skill Distribution exposes them through thin platform wrappers.
+The [Project Docs](../README.md) define the Scaffold Baseline. The site publishes them as HTML and Markdown. The Agent Skill Distribution contains the workflow in `skills/scaffold/SKILL.md` and a Codex Skill Wrapper in `agents/openai.yaml`.
 
-## Considered options
+## Decision updated 29 December 2026
 
-- Maintain separate hand-written skills for each coding assistant.
-- Maintain the Project Docs as the source of truth, with generated references consumed across coding assistants.
+We retired the generated references. They matched the docs at install time but stayed frozen until the next skill update. Agents now follow the live [Markdown index](https://scaffold.danielhowells.com/llms.txt) to the pages they need.
 
-Separate hand-written skills were rejected because they would drift as the Scaffold Baseline changes.
-
-## Consequences
-
-`pnpm sync:skill` generates `skills/scaffold/references/` from `docs/` and rewrites out-of-bundle ADR links to published URLs. No generated reference is maintained by hand, and `pnpm test` verifies both sync and link integrity inside the generated bundle.
-
-- **Claude Code, Antigravity, Cursor, OpenCode, Gemini CLI, Grok Build:** read `skills/scaffold/SKILL.md` and `skills/scaffold/references/` directly (installed globally via `npx skills add howells/scaffold`).
-- **Codex:** reads `skills/scaffold/SKILL.md`, `skills/scaffold/references/`, and `skills/scaffold/agents/openai.yaml`.
+The site tracks `main`. For a reproducible review, cite the source file at the reviewed Git commit. Offline, identify the checkout revision and disclose if its currency is unknown.

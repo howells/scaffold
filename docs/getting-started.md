@@ -19,7 +19,7 @@ Pick the archetype first from [Repo Archetypes](./reference/repo-archetypes.md) 
 
 ## 3. Create the baseline files first
 
-Start with the snippets in [Config Snippets](./reference/config-snippets.md):
+Use the applicable [Config Snippets](./reference/config-snippets.md). The root example assumes a monorepo. For a single package, run tools directly and omit workspace tasks.
 
 - `package.json` & `.node-version` (`24`)
 - `pnpm-workspace.yaml` & `turbo.json` (monorepos)
@@ -34,7 +34,7 @@ Choose initial package seams with [Package Boundaries](./reference/package-bound
 
 ## 4. Install the shared toolchain
 
-- `@howells/lint`, `@howells/typescript-config`, `typescript`, `husky`, `lint-staged`, `tsx`, `vitest`, plus `turbo` (monorepos) and `@howells/envy` (when runtime env exists).
+- `@howells/lint`, `@howells/typescript-config`, `typescript`, `husky`, `lint-staged`, `tsx`, `vitest` (when a test runner is needed), `turbo` (monorepos) and `@howells/envy` (when runtime env exists).
 - Do not install direct `oxlint`, `oxfmt`, Biome, Prettier, or ESLint dependencies.
 
 ## 5. Keep scripts standard
@@ -46,6 +46,8 @@ Use the fixed root vocabulary (`dev`, `build`, `test`, `typecheck`, `lint`, `lin
 Keep one short `AGENTS.md` (no `CLAUDE.md`) and rely on globally installed skills ([Development Skills](./reference/development-skills.md)) rather than copying skill instructions into product repos.
 
 ## 7. Verify the baseline before feature work
+
+Run the checks that apply to your project. For a small tool without a test suite, exercise it on a representative input and check the result.
 
 ```bash
 pnpm install
