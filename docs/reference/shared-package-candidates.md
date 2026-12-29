@@ -18,7 +18,6 @@ Treat these as canonical shared packages:
 - `@howells/boundaries` — mechanical workspace dependency-direction checks
 - `@howells/fieldwork-sdk` — web search, crawling, extraction and document parsing in code. The MCP server ships as `@howells/fieldwork-mcp`.
 - `@howells/motif-sdk` & `@howells/motif-cli` — fal.ai image generation, editing, media utilities, cost estimates, and agent-facing CLI
-- `@howells/stow-server` & `@howells/stow-next` — typed Cloudflare R2 / Stow media storage integration
 - `@howells/motion` — shared durations, easings, springs, and presets
 - `@howells/hairline` — engraved-style React chart library
 - `@patternmode/*` — Patternmode UI patterns (`stacksheet`, `aperto`, `datagrid`, `filters`, `scrollframe`, `deck`, `swatch`, `verge`, `tags`, `status`, `thumbnail`, `system`, etc.)
@@ -35,7 +34,6 @@ A project outside the Howells repos can use these instead:
 | `@howells/neon` | `@neondatabase/serverless` with `drizzle-orm` |
 | `@howells/fieldwork-sdk` | A provider's own SDK, such as Exa or Firecrawl |
 | `@howells/motif-sdk` | `@fal-ai/client` |
-| `@howells/stow-*` | `@vercel/blob`, or the S3 client against Cloudflare R2 |
 | `@howells/hairline` | `recharts` |
 
 ## Retired / do not adopt for new work
@@ -43,7 +41,9 @@ A project outside the Howells repos can use these instead:
 - `@howells/ai` — replaced by a repo-local `models.ts` (see [ADR 0003](../adr/0003-model-choice-is-repo-local.md))
 - `@howells/husky` — replaced by plain `husky` + `lint-staged`
 - `@howells/mastra` (and `@howells/neon/mastra`) — retiring; keep Mastra wiring directly in repo-local `packages/mastra`
-- `@howells/envelope` — unmaintained
+- `@howells/envelope` — unmaintained; call models through OpenRouter
+- `@howells/stow-server` and `@howells/stow-next` — their source left Stow on 29 October 2026; use `files-sdk`
+- `@howells/stacksheet` — renamed `@patternmode/stacksheet`
 
 ## Keep repo-local
 

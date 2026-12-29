@@ -117,7 +117,7 @@ Install only when the repo needs persistence or runtime env:
 ## Media and storage
 
 - **Image generation, editing, and media utilities:** `@howells/motif-sdk` (Node/app code), `@howells/motif-cli` (scriptable/agent CLI).
-- **Durable storage and delivery (R2 / Stow):** `@howells/stow-server`, `@howells/stow-next`.
+- **File storage:** `files-sdk` with its R2 adapter.
 
 ## AI, search, and agent orchestration
 

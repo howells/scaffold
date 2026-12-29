@@ -95,7 +95,7 @@ Shared images, icons, or generated asset metadata across multiple surfaces. Keep
 
 ### `packages/upload` or `packages/storage`
 
-Use when media storage is a real product concern. Keep the provider client (R2 via S3 SDK, `@howells/stow-server`, or `files-sdk` when multi-provider portability is proven), key naming, and metadata policy here; export product-level functions.
+Use when media storage is a real product concern. Keep the provider client (`files-sdk` with its R2 adapter), key naming, and metadata policy here; export product-level functions.
 
 ### `packages/cli`
 

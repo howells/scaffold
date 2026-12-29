@@ -80,7 +80,7 @@ Start new UI from Patternmode (Base UI primitives via `@base-ui/react`, `@howell
 Keep generation separate from durable storage:
 
 - **Generation, editing, and media utilities:** `howells/motif` (`@howells/motif-sdk` / `@howells/motif-cli`) in front of fal.ai.
-- **Durable storage and delivery:** Cloudflare R2 / Stow (`@howells/stow-server`, `@howells/stow-next`) behind a repo-local storage boundary, never constructed inline in app routes.
+- **Durable storage and delivery:** Cloudflare R2 through `files-sdk`, behind a repo-local storage boundary, never constructed inline in app routes.
 
 ## AI-enabled apps
 

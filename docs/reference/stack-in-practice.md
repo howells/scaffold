@@ -18,7 +18,7 @@ This snapshot records the services, packages, and skills used across active repo
 | **Search / crawl / parse** | `@howells/fieldwork-sdk` (unified API over Exa, Firecrawl, Tavily, Parallel, Kernel, parsers) | Direct provider SDKs in older repos |
 | **Agent browsing** | Kernel (via Fieldwork) | `browse` MCP skill for local real-browser sessions |
 | **Media / voice** | fal.ai behind `@howells/motif-sdk` / `@howells/motif-cli` | ElevenLabs and local `tilde` for voice |
-| **Object storage** | Cloudflare R2 / Stow (`@howells/stow-*`) | Vercel Blob occasionally |
+| **Object storage** | Cloudflare R2 (`files-sdk`) | Vercel Blob occasionally |
 | **Auth** | WorkOS | Clerk in a smaller set of existing/lighter apps |
 | **LLM observability** | Langfuse | — |
 | **Product analytics** | PostHog | Vercel Analytics in a small number of existing sites |
