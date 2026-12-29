@@ -225,7 +225,7 @@ export default {
 
 For a non-UI or mixed repo, start with `@howells/lint/oxlint/core` or add targeted overrides.
 
-Every package that lints carries its own `oxlint.config.ts` extending the closest preset (`core`, `react` or `next`), and the file is spelled `.ts`. Oxlint reads only `oxlint.config.ts` and `oxlint.config.mts`. A config named `.mjs`, `.js`, `.cjs` or `.json` is never read, the run is quiet and it exits 0. Verify a fresh setup by reading the rule names in the first `pnpm lint` run — `anti-slop(...)` and `unicorn(...)` present means the preset loaded. A large first-load backlog is held with a ratchet against a committed baseline (`howells-ratchet`), so the count can only fall. The `howells-lint` skill carries the sweep and the fixer.
+Every package that lints carries its own `oxlint.config.ts` extending the closest preset (`core`, `react` or `next`), and the file is spelled `.ts`. Oxlint reads only `oxlint.config.ts` and `oxlint.config.mts`. A config named `.mjs`, `.js`, `.cjs` or `.json` is never read, the run is quiet and it exits 0. Verify a fresh setup by reading the rule names in the first `pnpm lint` run — `anti-slop(...)` and `unicorn(...)` present means the preset loaded. Most of a large first-load backlog fixes itself; see below. The `howells-lint` skill carries the sweep and the fixer.
 
 ## Root `oxfmt.config.ts`
 
@@ -331,13 +331,14 @@ pnpm lint-staged
 
 Never `howells-fix`. It applies every autofix Oxlint offers, including four Vitest rules that rewrite assertions (`toEqual` → `toStrictEqual`, `toBe(true)` → `toBeTruthy()`, `toBe(false)` → `toBeFalsy()`, `describe("name", ...)` → `describe(name, ...)`), and exits 1 on unfixable findings. Run `pnpm lint` and `pnpm typecheck` explicitly before pushing.
 
-### A lint backlog gets a ratchet, not an exemption
+### Clear a lint backlog in one pass
 
-A repo whose `lint` script reports more than roughly 40 findings still adopts `@howells/lint`:
+Most findings in a repo that is new to `@howells/lint`, or moving up a major version, are spacing that Oxlint fixes itself. Openground went from about 15,000 findings to 80 this way.
 
-- Keep `"lint"` as the unratcheted `howells-check` run, and temporarily add `"lint:ratchet": "howells-ratchet"` and `"lint:rebaseline": "howells-ratchet --write"` against a checked-in `lint-baseline.json` (formatting is never baselined).
-- Generate the baseline against the same tree CI/dev lints — if a repo generates types (Fumadocs `.source/`, Prisma client), make `lint` run the generator first so missing generated files don't flood `no-unsafe-*`.
-- Delete `lint-baseline.json` and the temporary ratchet scripts once the backlog hits zero.
+- Run `pnpm exec howells-oxlint --fix .` in each package that has an `oxlint.config.ts`, then format only the files it changed.
+- Read `git diff -w --ignore-blank-lines` before keeping the result. The fixer turns `void event;` into a bare `event;`, which does nothing and fails another rule.
+- Fix the rest by hand. Do not switch a rule off in the config; a finding that is wrong gets a disable comment with its reason.
+- If the repo generates types (Fumadocs `.source/`, Prisma client), make `lint` run the generator first, so missing files don't flood `no-unsafe-*`.
 
 ## Claude Code hooks: `.claude/settings.json`
 

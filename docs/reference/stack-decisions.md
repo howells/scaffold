@@ -146,7 +146,7 @@ Keep Git hooks minimal and fast enough that nobody bypasses them:
 - `.husky/pre-commit`: `pnpm lint-staged`
 - No `pre-push` hook and no `prepush` script. Run `pnpm typecheck`, `pnpm lint`, and `pnpm test` directly before pushing.
 
-`lint-staged` runs one glob and one command: `howells-oxfmt --write` over `*.{js,ts,jsx,tsx,json,jsonc,css,md,mdx}`. Staging formats and never lint-fixes. A repo with a large existing lint backlog uses `howells-ratchet` against a checked-in `lint-baseline.json` so counts can only fall. See [Config Snippets](./config-snippets.md) for exact shapes.
+`lint-staged` runs one glob and one command: `howells-oxfmt --write` over `*.{js,ts,jsx,tsx,json,jsonc,css,md,mdx}`. Staging formats and never lint-fixes. See [Config Snippets](./config-snippets.md) for exact shapes.
 
 ## Agent hooks
 
