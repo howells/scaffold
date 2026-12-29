@@ -24,11 +24,11 @@ Keep `AGENTS.md` short, direct, and operational (under 300 words, linking `docs/
 
 Let the coding assistant handle normal investigation, planning, implementation, testing, review, and verification. Use globally installed skills when their method changes the work — never vendor them into product repos or paste their procedures into `AGENTS.md`.
 
-[Development skills](./development-skills.md) maps the current engineering flow, Howells specialists (`~/Sites/skills`), and stack-specific skills. Install or refresh Howells skills globally via:
+[Development skills](./development-skills.md) maps the current engineering flow, Howells specialists (`~/Sites/skills`), and stack-specific skills. List the available skills, then install only the ones you need by name. This example installs just `research` globally.
 
 ```bash
 npx skills@latest add howells/skills --list
-npx skills@latest add howells/skills --skill '*' --global
+npx skills@latest add howells/skills --skill research --global
 ```
 
 ## AI, Mastra, and MCP
