@@ -19,6 +19,7 @@ Each job below has one owner. Use it, and extend it when it lacks something. Do 
 | Classify, route and rank | OpenRouter Decisions API | Review |
 | Store files | `files-sdk` with its R2 adapter | Review |
 | Convert, compare and extract colors | `@materialinstruments/colorscope` | Review |
+| Outline a surface in a photo, and work on mask pixels | `@materialinstruments/surface-masks` | Review |
 | Read environment variables | `@howells/envy` | Lint |
 | Connect to Postgres | `@howells/neon` with Drizzle | Review |
 | Limit parallel work | `p-map` for a list, `p-limit` for separate calls | Review |
