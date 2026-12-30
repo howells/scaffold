@@ -14,12 +14,14 @@ Each job below has one owner. Use it, and extend it when it lacks something. Do 
 | Job | Owner | Checked by |
 | --- | --- | --- |
 | Search, read and parse the web | `@howells/fieldwork-sdk` | Lint |
-| Make and edit images | `@howells/motif-sdk` | Lint |
+| Decode, orient, crop, resize and encode images | Sharp on Node, native image APIs in the browser or on device | Review |
+| Generate and edit images, including background removal | `@howells/motif-sdk` | Lint |
 | Call language and embedding models | OpenRouter, with picks in the repo's `models.ts` | Review |
 | Classify, route and rank | OpenRouter Decisions API | Review |
 | Store files ([new integrations](./deployment-defaults.md#media-delivery)) | `@materialinstruments/r2` in Material Instruments projects, `files-sdk` with its R2 adapter elsewhere | Review |
 | Convert, compare and extract colors | `@materialinstruments/colorscope` | Review |
-| Outline a surface in a photo, and work on mask pixels | `@materialinstruments/surface-masks` | Review |
+| Find a representative square of material in a photo | `@instruments/quadrat` | Review |
+| Segment a named surface and work on mask pixels | `@materialinstruments/surface-masks` | Review |
 | Read environment variables | `@howells/envy` | Lint |
 | Connect to Postgres | `@howells/neon` with Drizzle | Review |
 | Limit parallel work | `p-map` for a list, `p-limit` for separate calls | Review |
@@ -32,6 +34,17 @@ Each job below has one owner. Use it, and extend it when it lacks something. Do 
 Two jobs have no owner yet: fetching a URL that a user supplies, and the Material Instruments interface, where `@instruments/materia-ui` and `@materialgraph/ui` overlap. Do not start another version of either.
 
 When a third project needs the same code, give the job an owner here, move the code there and delete the copies.
+
+## Image processing and analysis
+
+Start with the original. Apply orientation once, before measuring or cropping. Keep boxes and masks aligned with the upright image. Work in sRGB for ordinary photographs. Keep calibrated captures and data maps in the color space their workflow requires.
+
+- **Keep a finished cut-out.** Check the pixels, since an image with an alpha channel can still be opaque. Preserve partial opacity, holes and shadows. Trim only empty margins. Flatten onto a background only for an explicitly opaque output.
+- **Measure locally.** Use ColorScope for palettes and color comparisons, Quadrat for a representative patch and `@materialinstruments/surface-masks/masks` for mask pixels. Keep the meaning and acceptance of the result in the product.
+- **Ask the right question.** To select a named surface, use `@materialinstruments/surface-masks/segment`, which calls Motif. Use OpenRouter Decisions for bounded judgments about an image.
+- **Pay once for work that needs it.** Use Motif’s `cutout` for a foreground object on an opaque photo. Use its other tasks for generation and edits. Check the price for the expected volume. Treat missing estimates and rounded zeros as unknown. Send only permitted inputs, keep private images private and resume an accepted job by its request ID.
+
+Check a rotated photo, an opaque photo and a cut-out on light and dark backgrounds. Test that a finished cut-out makes no provider call. Compare analysis on the same region of the same pixels. Check the saved or exported result as well as the preview.
 
 ## Core tools
 
