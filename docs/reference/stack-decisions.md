@@ -17,7 +17,7 @@ Each job below has one owner. Use it, and extend it when it lacks something. Do 
 | Make and edit images | `@howells/motif-sdk` | Lint |
 | Call language and embedding models | OpenRouter, with picks in the repo's `models.ts` | Review |
 | Classify, route and rank | OpenRouter Decisions API | Review |
-| Store files | `@materialinstruments/r2` in Material Instruments projects, `files-sdk` with its R2 adapter elsewhere | Review |
+| Store files ([new integrations](./deployment-defaults.md#media-delivery)) | `@materialinstruments/r2` in Material Instruments projects, `files-sdk` with its R2 adapter elsewhere | Review |
 | Convert, compare and extract colors | `@materialinstruments/colorscope` | Review |
 | Outline a surface in a photo, and work on mask pixels | `@materialinstruments/surface-masks` | Review |
 | Read environment variables | `@howells/envy` | Lint |
@@ -219,7 +219,7 @@ AI-capable repos use this starting shape (full details in [Architecture Defaults
 - **Bounded judgments:** OpenRouter Decisions API (`openrouter-decisions` skill) for classification, routing, triage/dismissal gates, grounding checks, moderation, and image `Box` location instead of prompt-and-parse LLM calls.
 - **Web search, crawl, extraction, and document parsing:** `@howells/fieldwork-sdk` in code or Fieldwork MCP in agent sessions instead of wiring Exa, Firecrawl, Tavily, or parsers separately.
 - **Image generation and media utilities:** `@howells/motif-sdk` and `@howells/motif-cli` in front of fal.ai.
-- **Agent orchestration:** `ai` + `@openrouter/ai-sdk-provider` + `zod` for simple calls; `@mastra/core` + `mastra` in `packages/mastra` for multi-step agents, tools, workflows, memory, or observability; `toolpick` when an agent crosses ~10–15+ tools; `packages/mcp` only for a standalone read-only MCP server without Mastra.
+- **Agent orchestration:** `ai` + `@openrouter/ai-sdk-provider` + `zod` for simple calls; `@mastra/core` + `mastra` in `packages/mastra` for multi-step agents, tools, workflows, memory, or observability; [dynamic tool selection](./agentic-development.md#dynamic-tool-selection-with-toolpick) only for a measured benefit; `packages/mcp` only for a standalone read-only MCP server without Mastra.
 
 ## Documentation
 

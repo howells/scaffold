@@ -34,7 +34,7 @@ Use this for a new repo or before shipping an aligned existing repo. For a live 
 - `@howells/envy` owns env access and provider preflight checks
 - model IDs (including embeddings) come from one repo-local `models.ts` over OpenRouter — no raw model strings or provider clients in app routes
 - bounded judgments use OpenRouter Decisions API; web search/crawl/parse uses `@howells/fieldwork-sdk`; image/media generation uses `howells/motif`
-- Mastra lives in `packages/mastra` only when orchestration is needed; agents with >10–15 tools use `toolpick` inside a Mastra `inputProcessor`; standalone read-only MCP lives in `packages/mcp`
+- Mastra lives in `packages/mastra` only when orchestration is needed; if using `toolpick`, verify the [measured benefit](./agentic-development.md#dynamic-tool-selection-with-toolpick); standalone read-only MCP lives in `packages/mcp`
 
 ## Verification
 

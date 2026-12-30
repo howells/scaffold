@@ -125,7 +125,7 @@ Name only the jobs the repo actually runs (`agent`, `embed`, `extract`, `judge`,
 
 Add Mastra (`@mastra/core`, `mastra`) only when the repo needs multi-step tool-using agents, workflows, memory, or observability — not for one-off prompts.
 
-- `packages/mastra`: agents, tools, workflows, storage, memory, observability, scorers, processors (including `toolpick` dynamic tool selection when an agent exceeds ~10–15 tools), and the repo's Mastra MCP server. Run Studio from here with `mastra dev`; add `apps/mastra-studio` only when Studio is deployed.
+- `packages/mastra`: agents, tools, workflows, storage, memory, observability, scorers, processors, and the repo's Mastra MCP server. Run Studio from here with `mastra dev`; add `apps/mastra-studio` only when Studio is deployed.
 - `packages/mcp`: only for a standalone read-only MCP server built on `@modelcontextprotocol/sdk` without Mastra, served from an app route.
 - `packages/cli`: when operations need a real command line.
 

@@ -124,7 +124,7 @@ Install only when the repo needs persistence or runtime env:
 - **Model calls & bounded decisions:** `ai`, `@openrouter/ai-sdk-provider`, `zod`, and OpenRouter's Decisions API for bounded classification/routing/moderation/extraction judgments (see `openrouter-decisions` skill). Model IDs (including embeddings) live in one repo-local `models.ts`.
 - **Web search, crawl, extraction, and document parsing:** `@howells/fieldwork-sdk`.
 - **Agent orchestration (only when multi-step agents/workflows/memory are needed):** `@mastra/core`, `mastra`, plus `@mastra/memory`, `@mastra/pg`, `@mastra/observability` only when used.
-- **Dynamic tool selection (>10–15 tools on an agent):** `toolpick` (wrapped in a Mastra `inputProcessor`; see [Agentic Development](./agentic-development.md)).
+- **Dynamic tool selection (only with measured benefit):** `toolpick` (wrapped in a Mastra `inputProcessor`; see [Agentic Development](./agentic-development.md)).
 - **Standalone MCP server:** `@modelcontextprotocol/sdk`.
 - **Direct AI providers (`@ai-sdk/openai`, `@ai-sdk/anthropic`, `@ai-sdk/google`):** escape hatch only for capabilities OpenRouter lacks.
 
@@ -159,8 +159,8 @@ pnpm add @trpc/server @trpc/client @trpc/tanstack-react-query
 # AI + web search/extraction + image generation
 pnpm add ai @openrouter/ai-sdk-provider @howells/fieldwork-sdk @howells/motif-sdk zod
 
-# Agent orchestration + dynamic tool selection
-pnpm add @mastra/core mastra toolpick @modelcontextprotocol/sdk
+# Agent orchestration + MCP
+pnpm add @mastra/core mastra @modelcontextprotocol/sdk
 ```
 
 Install only the entries required by the repo archetype.

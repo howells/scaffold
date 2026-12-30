@@ -63,7 +63,7 @@ Good agents have:
 
 ### Dynamic tool selection with `toolpick`
 
-Once an internal Mastra / AI SDK agent exceeds **~10–15 tools**, attaching the full catalog on every turn wastes tokens and degrades tool choice. Use **`toolpick`** (hybrid BM25 + TF-IDF, or `combined` with an OpenRouter embedding model from `models.ts`, plus `relatedTools` for prerequisite/follow-up chains and automatic escalation on misses) to expose ~5–8 active tools per step.
+Tool count alone does not justify dynamic selection. Compare the full and filtered tool sets on the same first turns and follow-ups. Use `toolpick` only when it measurably improves tool choice, latency or token use without losing required tools or bypassing guards.
 
 **Critical Mastra integration gotcha:** Do **not** pass `toolpick`'s `index.prepareStep()` straight to Mastra's `options.prepareStep`:
 
@@ -120,7 +120,7 @@ Validate runtime env through `@howells/envy`. Keep package scripts inside the st
 Test registration and contract invariants with fake drivers so unit tests stay fast and offline:
 
 - expected agents, tools, workflows, and `relatedTools` keys all resolve cleanly
-- `toolpick` selects compact per-step tool sets with required dependencies and escalates on misses
+- if enabled, `toolpick` selects compact per-step tool sets with required dependencies and escalates on misses
 - workflows execute end to end against fake drivers and emit ordered trace events
 - invalid inputs fail loudly with structured errors
 
@@ -132,7 +132,7 @@ Avoid:
 
 - using a generative LLM prompt-and-parse call where OpenRouter Decisions fits
 - adding Mastra for a single prompt or burying Mastra runtime code in a Next.js route
-- dumping 30+ tools on an agent without `toolpick` (or wiring `toolpick` via `options.prepareStep` instead of an `inputProcessor`)
+- wiring `toolpick` via `options.prepareStep` instead of an `inputProcessor`
 - exposing broad transport tools instead of intent-shaped tools
 - skipping `.commit()` on workflows
 - writing raw model strings instead of importing `models.ts`
