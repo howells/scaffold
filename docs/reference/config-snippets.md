@@ -213,19 +213,25 @@ Use the existing commands in new and realigned projects. If `test` runs a single
 
 ## Root `oxlint.config.ts`
 
-For a Next.js monorepo:
+In a Howells Next.js app, use the Next.js preset and opt in to the [shared tools](./stack-decisions.md#one-job-one-owner) with `@howells/lint` 4.4 or later.
 
 ```ts
 import next from "@howells/lint/oxlint/next";
+import owners from "@howells/lint/oxlint/owners";
 
 export default {
-  extends: [next],
+  env: next.env,
+  extends: [next, owners],
 };
 ```
 
-For a non-UI or mixed repo, start with `@howells/lint/oxlint/core` or add targeted overrides.
+Use `core` for root scripts and non-React code, `react` for React packages and `next` for Next.js. Take `env` from the same preset. Oxlint does not inherit it through `extends`.
 
-Every package that lints carries its own `oxlint.config.ts` extending the closest preset (`core`, `react` or `next`), and the file is spelled `.ts`. Oxlint reads only `oxlint.config.ts` and `oxlint.config.mts`. A config named `.mjs`, `.js`, `.cjs` or `.json` is never read, the run is quiet and it exits 0. Verify a fresh setup by reading the rule names in the first `pnpm lint` run — `anti-slop(...)` and `unicorn(...)` present means the preset loaded. Most of a large first-load backlog fixes itself; see below. The `howells-lint` skill carries the sweep and the fixer.
+Each package that runs lint has an `oxlint.config.ts`. A package with its own config must extend `owners` itself or inherit it through a shared config. Adding it at the root alone misses those packages. Omit `owners` in projects that choose their own tools and in the SDK that implements a provider.
+
+Keep the filename `oxlint.config.ts` or `oxlint.config.mts` so Oxlint discovers nested configs. A script that passes `--config` forces one config on the whole run.
+
+Run `pnpm exec howells-oxlint --print-config` **from each package**. Running it at the root prints the root config even if you pass a nested file. Under `rules`, check that `max-lines` warns at 600 and that `howells/use-owner` is set to `deny` where intended. Review local overrides and run `pnpm lint` without `--quiet` to see warnings.
 
 ## Root `oxfmt.config.ts`
 
@@ -329,16 +335,14 @@ pnpm lint-staged
 }
 ```
 
-Never `howells-fix`. It applies every autofix Oxlint offers, including four Vitest rules that rewrite assertions (`toEqual` → `toStrictEqual`, `toBe(true)` → `toBeTruthy()`, `toBe(false)` → `toBeFalsy()`, `describe("name", ...)` → `describe(name, ...)`), and exits 1 on unfixable findings. Run `pnpm lint` and `pnpm typecheck` explicitly before pushing.
+Keep lint fixes out of the staging hook so you can review changes in behaviour before committing. Run `pnpm lint` and `pnpm typecheck` before pushing.
 
-### Clear a lint backlog in one pass
+### Clear a lint backlog
 
-Most findings in a repo that is new to `@howells/lint`, or moving up a major version, are spacing that Oxlint fixes itself. Openground went from about 15,000 findings to 80 this way.
-
-- Run `pnpm exec howells-oxlint --fix .` in each package that has an `oxlint.config.ts`, then format only the files it changed.
-- Read `git diff -w --ignore-blank-lines` before keeping the result. The fixer turns `void event;` into a bare `event;`, which does nothing and fails another rule.
-- Fix the rest by hand. Do not switch a rule off in the config; a finding that is wrong gets a disable comment with its reason.
-- If the repo generates types (Fumadocs `.source/`, Prisma client), make `lint` run the generator first, so missing files don't flood `no-unsafe-*`.
+1. Run the project's generators and lint command first. Missing generated types can produce many misleading `no-unsafe-*` errors.
+2. Work in one package at a time. Run `pnpm exec howells-fix` on the files you own, review the diff and fix the remaining findings by hand. The fixer limits edits in recognised tests to formatting and whitespace. Keep assertions as strong as before.
+3. Split large files by responsibility. Check that a proposed change preserves ordering and concurrency limits, especially for paginated requests and work on large images. Give a specific reason for any unavoidable suppression on the affected line.
+4. Run lint, type checks and the affected tests again. Keep the existing rules and file coverage in place.
 
 ## Claude Code hooks: `.claude/settings.json`
 

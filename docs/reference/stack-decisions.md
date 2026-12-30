@@ -29,7 +29,9 @@ Each job below has one owner. Use it, and extend it when it lacks something. Do 
 | Make a URL slug | `@sindresorhus/slugify` | Review |
 | Lint, format and check types | `@howells/lint`, `@howells/typescript-config` | Lint |
 
-`howells/use-owner` in `@howells/lint` 4.3 and later reports the packages and API hosts that go around Fieldwork and Motif, and imports of retired packages. An exception is a disable comment on the line that gives the reason, such as a measured speed cost.
+Howells projects opt in to the [`owners` preset](./config-snippets.md#root-oxlintconfigts) in `@howells/lint` 4.4 and later. When upgrading from 4.3, add it explicitly to keep `howells/use-owner` active. The rule flags direct calls to known Fieldwork and Motif providers and imports of retired packages. Tests can still use provider URLs.
+
+Check what the call does before moving it. A provider can handle both images and audio. If the shared SDK lacks the operation, keep the working call and explain the exception at that line.
 
 Two jobs have no owner yet: fetching a URL that a user supplies, and the Material Instruments interface, where `@instruments/materia-ui` and `@materialgraph/ui` overlap. Do not start another version of either.
 
@@ -133,12 +135,14 @@ Native TypeScript 7 is the default for checking and supported declaration emissi
 
 ## Linting and formatting
 
-Use the Oxlint/Oxfmt lane through `@howells/lint` (v4+):
+Use Oxlint and Oxfmt through the latest `@howells/lint`.
 
 - non-React or server repo: `@howells/lint/oxlint/core`
 - React package: `@howells/lint/oxlint/react`
 - Next.js app: `@howells/lint/oxlint/next`
 - formatting: `@howells/lint/oxfmt`
+
+The base presets warn when a file exceeds 600 lines of code. Blank lines and comments do not count. Review the responsibilities in the file before splitting it. Remove old blanket overrides that hide the warning.
 
 Rules:
 
@@ -167,7 +171,7 @@ Keep Git hooks minimal and fast enough that nobody bypasses them:
 Git hooks are the enforcement layer because they see every change regardless of harness (Claude Code, Codex, T3 Code, or manual edits). Agent hooks only tidy a session.
 
 - **Claude Code:** commit one `PostToolUse` hook, matcher `Edit|Write`, that formats only the file just edited inside `$CLAUDE_PROJECT_DIR`. See [Config Snippets](./config-snippets.md).
-- **No lint fixes anywhere automatic.** A lint autofix can change what code means. Four Vitest rules rewrite what a test asserts, and two weaken it (`prefer-to-be-truthy` turns `toBe(true)` into `toBeTruthy()`; `prefer-to-be-falsy` turns `toBe(false)` into `toBeFalsy()`; `prefer-strict-equal` turns `toEqual` into `toStrictEqual`; `prefer-describe-function-title` turns a string title into a bare identifier). Measured on 2026-09-16: one repo carried 276 weakened assertions and another 121. Autofix runs only when requested via `lint:fix`.
+- **Keep lint fixes out of hooks.** A raw autofix can weaken an assertion by turning `toBe(true)` into `toBeTruthy()`. On 16 September 2026, one repo had 276 weakened assertions and another had 121. Run `lint:fix` deliberately and review the diff. The shared fixer limits edits in recognised tests to formatting and whitespace.
 - **Nothing that writes files on `Stop` or `SubagentStop`.** Those fire across concurrent sessions and subagents and rewrite files other agents are still editing.
 - **No `|| true` or `2>/dev/null` on a formatter.** Hiding errors masks missing binaries.
 - **Codex:** no project `.codex/hooks.json`; `lint-staged` formats changes at commit.
