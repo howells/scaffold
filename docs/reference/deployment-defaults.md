@@ -39,7 +39,7 @@ When a system becomes worker-heavy, cron-heavy, or multi-service, move long-runn
 
 ## Media delivery
 
-For serious image, vector, or media storage and delivery, use Cloudflare R2 through `files-sdk`, behind a repo-local storage boundary. Install only the peer dependencies the adapter needs, and keep credentials in `@howells/envy`.
+For serious image, vector, or media storage and delivery, use Cloudflare R2 behind a repo-local storage boundary. Material Instruments projects go through `@materialinstruments/r2`, which can claim a free key and replace only the version it read; `files-sdk` cannot do either on R2. Projects that cannot install private packages use `files-sdk`, with only the peer dependencies the adapter needs. Keep credentials in `@howells/envy`.
 
 Use Stow sharing links only for files intended to be public. Keep private originals and previews in access-controlled storage. Check access before serving a cached rendition, just as for the original.
 
@@ -71,7 +71,7 @@ For apps already using Sentry, keep the upload token in the build environment. W
 
 - Next.js app, docs, or Storybook surface: **Vercel** (native `main`-only build, Fluid Compute, previews off by default)
 - Worker-heavy or multi-service backend: **Railway**
-- Media storage and delivery: **Cloudflare R2** (`files-sdk`)
+- Media storage and delivery: **Cloudflare R2** (`@materialinstruments/r2`, or `files-sdk` outside Material Instruments)
 - Runtime env preflight: **`@howells/envy`**
 - npm publishing: **GitHub Actions OIDC** (`release.yml`)
 

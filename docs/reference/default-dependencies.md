@@ -117,7 +117,7 @@ Install only when the repo needs persistence or runtime env:
 ## Media and storage
 
 - **Image generation, editing, and media utilities:** `@howells/motif-sdk` (Node/app code), `@howells/motif-cli` (scriptable/agent CLI).
-- **File storage:** `files-sdk` with its R2 adapter.
+- **File storage:** `@materialinstruments/r2` in Material Instruments projects, `files-sdk` with its R2 adapter elsewhere.
 
 ## AI, search, and agent orchestration
 

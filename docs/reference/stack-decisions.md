@@ -17,7 +17,7 @@ Each job below has one owner. Use it, and extend it when it lacks something. Do 
 | Make and edit images | `@howells/motif-sdk` | Lint |
 | Call language and embedding models | OpenRouter, with picks in the repo's `models.ts` | Review |
 | Classify, route and rank | OpenRouter Decisions API | Review |
-| Store files | `files-sdk` with its R2 adapter | Review |
+| Store files | `@materialinstruments/r2` in Material Instruments projects, `files-sdk` with its R2 adapter elsewhere | Review |
 | Convert, compare and extract colors | `@materialinstruments/colorscope` | Review |
 | Outline a surface in a photo, and work on mask pixels | `@materialinstruments/surface-masks` | Review |
 | Read environment variables | `@howells/envy` | Lint |
