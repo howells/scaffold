@@ -156,6 +156,12 @@ Rules:
 
 Use `@howells/envy` for repos with runtime configuration: schema in `packages/env`, explicit parsing, separate server and client env modules, direct `process.env` allowed only inside the env boundary, and provider env checks before deploy. Do not keep hand-written dotenv loading or ad hoc `process.env` reads once Envy owns that surface.
 
+## Personal project analytics
+
+For Daniel’s small personal sites, games and tools that need analytics, use the existing **Howells Experiments** project in PostHog US. Keep a separate project when the product needs its own analytics setup or has a different data residency requirement. Leave existing projects in place unless a move is requested.
+
+Read the shared project token from the environment. Send events to `https://us.i.posthog.com` and set the `experiment` property to a stable project slug on every event, including automatic pageviews. Verify a stored event in Howells Experiments by filtering on that slug.
+
 ## Git hooks
 
 Keep Git hooks minimal and fast enough that nobody bypasses them:
